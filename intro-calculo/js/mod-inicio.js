@@ -38,7 +38,7 @@ registerModule({
       sec.append(card);
     });
 
-    sec.append(el('p',{class:'fuente suelta'},'Bibliografía del ramo: '+C.bibliografia));
+    if(C.bibliografia) sec.append(el('p',{class:'fuente suelta'},'Bibliografía del ramo: '+C.bibliografia));
 
     /* avance de práctica por tema: «3/5 ✓» al lado del título */
     const pintarAvance=()=>{
