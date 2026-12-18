@@ -5,8 +5,8 @@
    Se elige un tema (o se mezcla una unidad entera) y aparece un ejercicio a la
    vez. El estudiante lo intenta en papel o responde, pide pistas si se traba y
    después ve la resolución paso a paso. Si el ejercicio se entiende mejor
-   moviendo la figura, el laboratorio se abre ahí mismo con los objetos del
-   enunciado ya cargados.
+   moviendo la figura, al ver la resolución se ofrece el laboratorio ahí mismo
+   con la figura del enunciado ya cargada.
 
    Los ejercicios viven en js/ej-unidad*.js y se registran así:
 
@@ -176,7 +176,7 @@ registerModule({
       const zonaRes=el('div',{class:'ej-res'});
       const zonaLab=el('div',{class:'ej-lab'});
       const pie=el('div',{class:'controls ej-pie'});
-      card.append(respuesta,zonaPistas,ayudas,zonaLab,zonaRes,pie);
+      card.append(respuesta,zonaPistas,ayudas,zonaRes,zonaLab,pie);
 
       let resuelto=false;
       const btnSig=el('button',{class:'btn primary',type:'button',onclick:siguiente},k<n-1?'Siguiente ejercicio →':'Terminar');
@@ -208,19 +208,24 @@ registerModule({
         if(it.res) zonaRes.append(el('div',{class:'practica-res',html:'<b>Resultado.</b> '+it.res}));
         if(it.exp) zonaRes.append(el('div',{class:'practica-exp',html:it.exp}));
         renderMath(zonaRes);
+        ofrecerLab();
       }
       const btnRes=el('button',{class:'btn',type:'button',onclick:()=>{ mostrarResolucion(); if(it.tipo==='des') autoevaluar(); }},
         it.tipo==='des'?'Ver resolución':'Ver resolución sin responder');
       ayudas.append(btnRes);
 
-      if(it.lab&&window.montarLaboratorio){
+      /* El laboratorio muestra los elementos de la figura, o sea la respuesta:
+         se ofrece recién cuando ya se vio la resolución, para comprobar y explorar. */
+      function ofrecerLab(){
+        if(!(it.lab&&window.montarLaboratorio)||zonaLab.dataset.lista) return;
+        zonaLab.dataset.lista='1';
         const btnLab=el('button',{class:'btn',type:'button',onclick:()=>{
           btnLab.remove();
-          zonaLab.append(el('p',{class:'ej-sub'},'Laboratorio: mueve los objetos y mira cómo cambian sus elementos'));
+          zonaLab.append(el('p',{class:'ej-sub'},'Laboratorio: mueve la figura con el dedo y mira cómo cambian sus elementos'));
           window.montarLaboratorio(zonaLab,Object.assign({compacto:true},it.lab));
           renderMath(zonaLab); requestAnimationFrame(relayout);
-        }},'🧪 Abrir en el laboratorio');
-        ayudas.append(btnLab);
+        }},'🧪 Verlo en el laboratorio');
+        zonaLab.append(btnLab);
       }
       if(m) ayudas.append(el('button',{class:'btn',type:'button',onclick:()=>verEnRepaso(id,it.ver)},'📖 Repasar la teoría'));
 
