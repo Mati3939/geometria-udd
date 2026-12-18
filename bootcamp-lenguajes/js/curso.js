@@ -7,7 +7,7 @@ window.CURSO={
   unidades:{ inicio:'', I:'C++', II:'Java', III:'C#', IV:'Comparar los tres' },
   /* ramo de teoría: sin Practicar ni Laboratorio, una pestaña por lenguaje */
   teoria:true,
-  pestanas:{ I:'⚙️ C++', II:'☕ Java', III:'🟣 C#', IV:'⚖️ Comparar' }
+  pestanas:{ I:'C++', II:'Java', III:'C#', IV:'Comparar' }
 };
 
 /* Ayudas para escribir las tarjetas de repaso sin repetir código.

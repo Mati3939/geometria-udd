@@ -166,7 +166,7 @@ function buildShell(){
   /* Ramos de teoría (window.CURSO.teoria): la barra lista el índice y una
      pestaña por unidad, y cada tema se lee completo, sin plegar. */
   const SECCIONES=(window.CURSO&&window.CURSO.teoria
-    ? [['inicio','🗂️ Índice'],...Object.entries(window.CURSO.pestanas||{})]
+    ? [['inicio','Índice'],...Object.entries(window.CURSO.pestanas||{})]
     : [['practica','✏️ Practicar'],['lab','🧪 Laboratorio'],['inicio','📖 Repaso']])
     .filter(([u])=>temasDe(u).length);
   SECCIONES.forEach(([u,et])=>{
@@ -255,7 +255,7 @@ function buildShell(){
 }
 
 /* Marca la unidad activa y, dentro de su panel, el tema actual. */
-const seccionDe=m=>(m.unidad==='practica'||m.unidad==='lab')?m.unidad:'inicio';
+const seccionDe=m=>(window.CURSO&&window.CURSO.teoria)?m.unidad:(m.unidad==='practica'||m.unidad==='lab')?m.unidad:'inicio';
 function marcarUnidad(m){
   for(const u in UNIDAD_NODOS){
     const n=UNIDAD_NODOS[u], on=(u===seccionDe(m));
