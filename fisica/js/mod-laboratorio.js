@@ -125,7 +125,7 @@ function labChoque(sec,op){
     if(Math.abs(v2)>1e-9) Q.vector(2+w2/2,1.5,2+w2/2+v2*.5,1.5,{color:'--s8'});
     const sep=e<1e-9?0:1.2;
     bloque(-sep-w1/2,-1.5,w1,'--s1','m₁'); bloque(sep+w2/2,-1.5,w2,'--s8','m₂');
-    if(R.acerca){ if(Math.abs(R.u1)>1e-9) Q.vector(-sep-w1/2,-1.5,-sep-w1/2+R.u1*.5,-1.1,{color:'--s1'}); if(Math.abs(R.u2)>1e-9) Q.vector(sep+w2/2,-1.5,sep+w2/2+R.u2*.5,-1.9,{color:'--s8'}); }
+    if(R.acerca){ if(Math.abs(R.u1)>1e-9) Q.vector(-sep-w1/2,-1.5,-sep-w1/2+R.u1*.5,-1.5,{color:'--s1'}); if(Math.abs(R.u2)>1e-9) Q.vector(sep+w2/2,-1.5,sep+w2/2+R.u2*.5,-1.5,{color:'--s8'}); }
   });
   function dib(){ P.redibujar(); const R=res();
     if(!R.acerca){ L.set([['¿chocan?','no: con estas velocidades no se acercan'],['momentum',fmtF(R.p)+' kg·m/s']]); return; }
