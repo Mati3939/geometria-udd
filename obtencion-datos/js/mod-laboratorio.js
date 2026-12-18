@@ -107,9 +107,8 @@ function labNulos(sec,op){
   }
   function dib(){
     zona.textContent=''; const a=leerNums(txt).slice(0,30); if(!a.length){ zona.append(el('p',{class:'note'},'Escribe algunos números.')); return; }
-    const r=imputar(a), mx=Math.max(...a.concat(r).filter(x=>!Number.isNaN(x)),1);
+    const r=imputar(a);
     const fil=a.map((x,i)=>{ const nul=Number.isNaN(x), drop=est==='drop'&&nul, y=r[i];
-      const barra=el('span',{class:'od-barra'+(nul?' imp':'')}); barra.style.width=(Number.isNaN(y)?0:Math.max(2,y/mx*100))+'%';
       return {clase:drop?'tachada':'',celdas:[{v:i,th:true},{v:py(x),c:nul?'nan':''},{v:drop?'(se elimina la fila)':py(y),c:nul&&!drop?(Number.isNaN(y)?'nan':'imp'):''}]};
     });
     zona.append(tabla(['índice','original',est==='drop'?'dropna()':'después'],fil));
@@ -143,7 +142,7 @@ function labOutliers(sec,op){
     caja.textContent=''; const a=leerNums(txt).filter(x=>!Number.isNaN(x)).slice(0,60); if(a.length<3){ L.set([['datos','escribe al menos 3 números']]); return; }
     let lo,hi,pares;
     const q1=cuantil(a,.25), q2=mediana(a), q3=cuantil(a,.75), iqr=q3-q1;
-    if(met==='iqr'){ lo=q1-k*iqr; hi=q3+k*iqr; pares=[['Q1 · mediana · Q3',`${py(q1)} · ${py(q2)} · ${py(q3)}`],['IQR = Q3 − Q1',py(iqr)]]; }
+    if(met==='iqr'){ lo=q1-k*iqr; hi=q3+k*iqr; pares=[['Q1',py(q1)],['mediana',py(q2)],['Q3',py(q3)],['IQR = Q3 − Q1',py(iqr)]]; }
     else if(met==='z'){ const m=media(a), s=desvPob(a); lo=m-k*s; hi=m+k*s; pares=[['media',py(m)],['desviación (poblacional)',py(s)]]; }
     else { const mad=mediana(a.map(x=>Math.abs(x-q2))); const d=mad?k*mad/0.6745:0; lo=q2-d; hi=q2+d; pares=[['mediana',py(q2)],['MAD',py(mad)]]; }
     const fuera=a.filter(x=>x<lo||x>hi);
