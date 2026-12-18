@@ -715,3 +715,8 @@ details.card.plegable[open]{padding-bottom:1.4rem;}
 .lab-compacto>.card>h3{display:none}
 .ej-lab{margin-top:.8rem}
 .ej-lab>.btn{margin-top:.2rem}
+
+/* La nota va debajo de la fórmula y la fórmula usa todo el ancho, así las
+   líneas largas de la resolución no quedan cortadas en el iPad. */
+.pasos-linea{flex-direction:column; align-items:stretch; gap:.15rem;}
+.pasos-tex,.pasos-nota{flex:0 1 auto;}

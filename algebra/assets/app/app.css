@@ -725,3 +725,8 @@ details.card.plegable[open]{padding-bottom:1.4rem;}
 .tabla-verdad td.f{color:var(--s8); font-weight:600;}
 .tabla-verdad .final{background:color-mix(in srgb, var(--s1) 10%, transparent);}
 .note code{font-family:ui-monospace,Consolas,monospace; font-variant-ligatures:none; font-size:.95em; padding:0 .2em; border-radius:4px; background:color-mix(in srgb, var(--ink) 7%, transparent);}
+
+/* La nota va debajo de la fórmula y la fórmula usa todo el ancho, así las
+   líneas largas de la resolución no quedan cortadas en el iPad. */
+.pasos-linea{flex-direction:column; align-items:stretch; gap:.15rem;}
+.pasos-tex,.pasos-nota{flex:0 1 auto;}
