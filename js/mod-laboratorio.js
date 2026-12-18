@@ -285,8 +285,21 @@ function montarLaboratorio(sec, op){
     const cP=el('div',{class:'card'});
     cP.append(el('h3',{},'Plano'));
     const caja=el('div'); cP.append(caja);
-    const P=Plano(caja,{xMin:-9.5,xMax:9.5,yMin:-6.5,yMax:6.5,alto:op.compacto?360:440,iso:true});
-    cP.append(el('p',{class:'note'},'Los puntos rojos son las intersecciones. El objeto elegido se dibuja más grueso y con sus puntos notables.'));
+    /* ventana: la de siempre, agrandada si la figura del enunciado no cabe */
+    const ven={xMin:-9.5,xMax:9.5,yMin:-6.5,yMax:6.5};
+    (op.objetos||[]).forEach(o=>{
+      const h=o.h||0, k=o.k||0;
+      const ext={circ:[o.r,o.r], elipse:o.orient==='v'?[o.b,o.a]:[o.a,o.b], parabola:[Math.abs(o.p||1)*3,Math.abs(o.p||1)*3],
+        hiperbola:[(o.a||1)+2,(o.b||1)+2], vector:null}[o.tipo];
+      const caja2=o.tipo==='vector'?[Math.min(0,o.vx),Math.max(0,o.vx),Math.min(0,o.vy),Math.max(0,o.vy)]
+        : ext?[h-ext[0],h+ext[0],k-ext[1],k+ext[1]]:null;
+      if(!caja2) return;
+      ven.xMin=Math.min(ven.xMin,caja2[0]-1); ven.xMax=Math.max(ven.xMax,caja2[1]+1);
+      ven.yMin=Math.min(ven.yMin,caja2[2]-1); ven.yMax=Math.max(ven.yMax,caja2[3]+1);
+    });
+    const P=Plano(caja,Object.assign(ven,{alto:op.compacto?360:440,iso:true}));
+    const notaPlano=el('p',{class:'note'},'Los puntos rojos son las intersecciones. El objeto elegido se dibuja más grueso y con sus puntos notables.');
+    cP.append(notaPlano);
     const relBox=el('div',{class:'lab-rel'});
     cP.append(relBox);
 
@@ -296,6 +309,7 @@ function montarLaboratorio(sec, op){
     const det=el('div',{class:'lab-det'});
     cO.append(lista,det);
     grid.append(cP,cO);
+    if(op.compacto) grid.classList.add('lab-compacto');
     sec.append(grid);
 
     /* ---------- dibujo ---------- */
@@ -409,7 +423,7 @@ function montarLaboratorio(sec, op){
           todo();
         }});
       }
-      det.append(el('button',{class:'btn',type:'button',onclick:()=>{
+      if(!op.compacto) det.append(el('button',{class:'btn',type:'button',onclick:()=>{
         objs=objs.filter(x=>x!==o); sel=objs.length?objs[objs.length-1].id:null; todo(true);
       }},'Quitar '+o.nombre));
     }
@@ -421,6 +435,11 @@ function montarLaboratorio(sec, op){
     }
     function pintarRelaciones(){
       relBox.textContent='';
+      /* dentro de un ejercicio, con un solo objeto no hay nada que relacionar */
+      const pocos=op.compacto&&objs.filter(o=>o.vis).length<2;
+      relBox.style.display=notaPlano.style.display=pocos?'none':'';
+      lista.style.display=op.compacto&&objs.length<2?'none':'';
+      if(pocos) return;
       relBox.append(el('h4',{},'Relaciones'));
       if(!rels.length){ relBox.append(el('p',{class:'note'},'Con dos objetos visibles o más, aquí aparece cómo se relaciona cada par.')); return; }
       const etq={corta:'se cortan',toca:'se tocan',nada:'no se cortan'};
