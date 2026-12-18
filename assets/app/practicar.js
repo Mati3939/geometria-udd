@@ -29,7 +29,7 @@
    ===================================================================== */
 window.PRACTICA=window.PRACTICA||{};
 function expandirMacros(x){
-  if(typeof x==='string') return x.replace(/\\arcsen(?![a-zA-Z])/g,'\\operatorname{arcsen}').replace(/\\sen(?![a-zA-Z])/g,'\\operatorname{sen}');
+  if(typeof x==='string') return escMathEn(x).replace(/\\arcsen(?![a-zA-Z])/g,'\\operatorname{arcsen}').replace(/\\sen(?![a-zA-Z])/g,'\\operatorname{sen}');
   if(Array.isArray(x)) return x.map(expandirMacros);
   if(x&&typeof x==='object'){ const o={}; for(const k in x) o[k]=expandirMacros(x[k]); return o; }
   return x;
