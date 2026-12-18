@@ -32,11 +32,19 @@ function colorVar(nombre){
    su nodo sale del DOM, vía el `dispose` de addRelayout.
    --------------------------------------------------------------------- */
 function montarAnimacion(api, L, mount, fn, op){
-  op=Object.assign({duracion:0, auto:true, controles:true, velocidad:1}, op||{});
-  let t0=performance.now(), t=0, corriendo=false, raf=0, vivo=true;
+  /* auto:false — desde la revisión de diciembre 2026 las animaciones NO
+     arrancan solas. Una figura que gira en bucle se mira pero no se piensa:
+     ahora el tema abre con la figura quieta en un cuadro representativo
+     (`inicio`, por defecto un 12 % del ciclo) y el estudiante la recorre con la
+     barra de tiempo o la reproduce si quiere verla moverse. */
+  op=Object.assign({duracion:0, auto:false, controles:true, velocidad:1}, op||{});
+  const inicio=op.inicio!=null?op.inicio:(op.duracion>0?op.duracion*0.12:0);
+  let t0=performance.now(), t=inicio, corriendo=false, raf=0, vivo=true;
+  let barra=null;
 
   const cuadro=()=>{
     L.medir(); api.limpiar(); fn(api, t);
+    if(barra&&document.activeElement!==barra) barra.value=String(t);
   };
   const paso=(ahora)=>{
     if(!vivo) return;
@@ -60,32 +68,122 @@ function montarAnimacion(api, L, mount, fn, op){
     jugar(){ if(corriendo)return A; corriendo=true; t0=performance.now()-t*1000/op.velocidad; raf=requestAnimationFrame(paso); sincBoton(); return A; },
     pausar(){ corriendo=false; cancelAnimationFrame(raf); sincBoton(); return A; },
     alternar(){ return corriendo?A.pausar():A.jugar(); },
-    reiniciar(){ t=0; t0=performance.now(); cuadro(); return A; },
+    reiniciar(){ t=inicio; t0=performance.now()-t*1000/op.velocidad; cuadro(); return A; },
     fijar(v){ t=v; t0=performance.now()-t*1000/op.velocidad; cuadro(); return A; },
-    get corriendo(){ return corriendo; }
+    redibujar(){ cuadro(); return A; },
+    get corriendo(){ return corriendo; },
+    get duracion(){ return op.duracion; }
   };
+  api._anim=A;
 
   let btnJugar=null;
   function sincBoton(){ if(btnJugar) btnJugar.textContent=corriendo?'⏸ Pausar':'▶ Reproducir'; }
 
   if(op.controles){
     btnJugar=el('button',{class:'btn primary',onclick:()=>A.alternar()},'▶ Reproducir');
-    mount.append(el('div',{class:'stepper'},
+    const fila=el('div',{class:'stepper'},
       btnJugar,
-      el('button',{class:'btn',onclick:()=>{A.pausar();A.reiniciar();}},'⟲ Reiniciar')
-    ));
+      el('button',{class:'btn',onclick:()=>{A.pausar();A.reiniciar();}},'⟲ Reiniciar'));
+    /* Barra de tiempo: con un ciclo definido, el estudiante puede llevar la
+       figura a mano hasta el instante que le interesa y dejarla ahí, en vez de
+       pausar al vuelo y a ojo. Moverla pausa la reproducción. */
+    if(op.duracion>0){
+      barra=el('input',{type:'range',class:'barra-tiempo',min:'0',max:String(op.duracion),
+        step:String(op.duracion/400),value:String(t),'aria-label':'Recorrer la animación a mano',
+        title:'Arrastra para recorrer la animación a mano'});
+      barra.addEventListener('input',e=>{ A.pausar(); A.fijar(parseFloat(e.target.value)); });
+      fila.append(el('label',{class:'barra-tiempo-et'},'recorrer a mano',barra));
+    }
+    mount.append(fila);
     sincBoton();
   }
+
+  /* Con la animación detenida, mover un deslizador o tocar un botón de la
+     tarjeta tiene que repintar igual: los módulos escritos para el bucle
+     automático solo guardan el valor nuevo y esperan al próximo cuadro. Se
+     escucha en el documento (un solo listener por animación, barato) y solo se
+     repinta si la animación está quieta y su lienzo a la vista. */
+  let pendiente=false;
+  const alCambiar=()=>{
+    if(corriendo||pendiente||!vivo||!L.canvas.isConnected||L.canvas.clientWidth<10) return;
+    pendiente=true;
+    requestAnimationFrame(()=>{ pendiente=false; if(!corriendo&&vivo) cuadro(); });
+  };
+  document.addEventListener('input',alCambiar);
+  document.addEventListener('click',alCambiar);
+  document.addEventListener('change',alCambiar);
 
   /* redibujar en resize y cambio de tema aunque esté pausada; y soltar el
      rAF cuando el nodo muere (módulo descartado, ejercicio cerrado). */
   addRelayout(L.canvas, ()=>{ if(!corriendo) cuadro(); },
-              ()=>{ vivo=false; corriendo=false; cancelAnimationFrame(raf); });
+              ()=>{ vivo=false; corriendo=false; cancelAnimationFrame(raf);
+                    document.removeEventListener('input',alCambiar);
+                    document.removeEventListener('click',alCambiar);
+                    document.removeEventListener('change',alCambiar); });
   document.addEventListener('temacambiado', ()=>{ if(!corriendo) cuadro(); });
 
   cuadro();
   if(op.auto) A.jugar();
   return A;
+}
+
+/* ---------------------------------------------------------------------
+   Manijas: puntos que el estudiante arrastra con el mouse o el dedo.
+
+   Un deslizador cambia un número; arrastrar la punta de un vector cambia la
+   figura misma, que es lo que hay que entender en Geometría. Se declaran
+   DENTRO del pintor, en cada cuadro, igual que cualquier otro trazo:
+
+       P.manija(ax, ay, (x,y)=>{ ctrlX.fijar(x); ctrlY.fijar(y); }, {color:'--s1'})
+
+   `mover(x,y)` recibe la posición del puntero en coordenadas matemáticas y es
+   el módulo el que decide qué hacer con ella (redondear, proyectar sobre una
+   circunferencia, convertirla en ángulo, mover un deslizador…). Lo habitual es
+   que llame al .fijar() de los controles de la tarjeta: así los deslizadores
+   siguen siendo la fuente de verdad y quedan sincronizados con el arrastre.
+   Después de mover se repinta solo: si el lienzo tiene animación se pausa y se
+   pinta el cuadro actual; si es un dibujo fijo, se llama a redibujar().
+   --------------------------------------------------------------------- */
+function instalarManijas(P, L){
+  if(P._manijas) return;
+  P._manijas=[];
+  const c=L.canvas;
+  c.classList.add('con-manijas');
+  c.style.touchAction='none';           /* el dedo arrastra la manija, no la página */
+  let activa=null;
+  const pos=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  const buscar=(px,py,radio)=>{
+    let mejor=null, dMin=radio;
+    for(const m of P._manijas){
+      const d=Math.hypot(m.px-px, m.py-py);
+      if(d<=dMin){ dMin=d; mejor=m; }
+    }
+    return mejor;
+  };
+  const repintar=()=>{
+    if(P._anim){ if(P._anim.corriendo) P._anim.pausar(); P._anim.redibujar(); }
+    else if(P.redibujar) P.redibujar();
+  };
+  c.addEventListener('pointerdown',e=>{
+    const [px,py]=pos(e);
+    const m=buscar(px,py,e.pointerType==='touch'?26:16);
+    if(!m) return;
+    activa=m.id; c.setPointerCapture(e.pointerId); c.classList.add('arrastrando');
+    e.preventDefault();
+  });
+  c.addEventListener('pointermove',e=>{
+    const [px,py]=pos(e);
+    if(activa==null){
+      c.classList.toggle('sobre-manija',!!buscar(px,py,16));
+      return;
+    }
+    const m=P._manijas.find(x=>x.id===activa); if(!m) return;
+    m.mover(P.Xinv(px), P.Yinv(py));
+    repintar();
+  });
+  const soltar=()=>{ activa=null; c.classList.remove('arrastrando'); };
+  c.addEventListener('pointerup',soltar);
+  c.addEventListener('pointercancel',soltar);
 }
 
 /* Canvas con DPR correcto. Devuelve {canvas, ctx, w, h, medir}. */
@@ -139,10 +237,30 @@ function Plano(mount, opts){
   const X=x=>( (x-v.x0)/(v.x1-v.x0) )*L.w;
   const Y=y=>L.h-( (y-v.y0)/(v.y1-v.y0) )*L.h;
   P.X=X; P.Y=Y;
+  /* inversas: de píxel a coordenadas matemáticas (para las manijas) */
+  P.Xinv=px=>v.x0+(px/L.w)*(v.x1-v.x0);
+  P.Yinv=py=>v.y0+((L.h-py)/L.h)*(v.y1-v.y0);
   /* rango realmente visible — sirve para trazar algo de borde a borde */
   P.ventana=()=>({xMin:v.x0,xMax:v.x1,yMin:v.y0,yMax:v.y1});
 
-  P.limpiar=function(){ L.ctx.clearRect(0,0,L.w,L.h); };
+  P.limpiar=function(){ L.ctx.clearRect(0,0,L.w,L.h); if(P._manijas) P._manijas.length=0; };
+
+  /* Punto arrastrable (ver instalarManijas). `id` distingue varias manijas
+     de un mismo lienzo; por defecto es el orden en que se declaran. */
+  P.manija=function(x,y,mover,op){
+    op=op||{};
+    instalarManijas(P,L);
+    const id=op.id!=null?op.id:P._manijas.length;
+    P._manijas.push({id, px:X(x), py:Y(y), mover});
+    const c=L.ctx, col=colorVar(op.color||'--s1');
+    c.save();
+    c.globalAlpha=0.18; c.fillStyle=col;
+    c.beginPath(); c.arc(X(x),Y(y),op.r?op.r+7:13,0,6.2832); c.fill();
+    c.globalAlpha=1; c.fillStyle=colorVar('--bg'); c.strokeStyle=col; c.lineWidth=2.4;
+    c.beginPath(); c.arc(X(x),Y(y),op.r||6.5,0,6.2832); c.fill(); c.stroke();
+    c.restore();
+    if(op.etiqueta) P.texto(x,y,op.etiqueta,{color:op.color||'--s1',dx:10,dy:-10});
+  };
 
   P.ejes=function(){
     const c=L.ctx;

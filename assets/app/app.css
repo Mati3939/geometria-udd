@@ -407,6 +407,12 @@ kbd{border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; 
   display:block; width:100%; border:1px solid var(--border); border-radius:10px;
   background:color-mix(in srgb, var(--ink) 2%, var(--surface)); margin:1.2rem 0;
 }
+/* manijas arrastrables (math.js · instalarManijas) */
+.lienzo.con-manijas.sobre-manija{cursor:grab;}
+.lienzo.con-manijas.arrastrando{cursor:grabbing;}
+/* barra para recorrer una animación a mano (math.js · montarAnimacion) */
+.barra-tiempo-et{display:inline-flex; align-items:center; gap:.45rem; font-size:.8rem; color:var(--muted); flex:1 1 14rem; min-width:12rem;}
+.barra-tiempo{flex:1 1 auto; min-width:6rem;}
 .arbol{margin:1.2rem 0; overflow-x:auto;}
 .arbol-nodo{
   display:inline-flex; align-items:center; justify-content:center; text-align:center;
@@ -622,3 +628,38 @@ kbd{border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; 
 .lab-estado.corta{color:var(--s2); border-color:color-mix(in srgb, var(--s2) 45%, transparent); background:color-mix(in srgb, var(--s2) 10%, transparent);}
 .lab-estado.toca{color:var(--s4); border-color:color-mix(in srgb, var(--s4) 50%, transparent); background:color-mix(in srgb, var(--s4) 12%, transparent);}
 .lab-estado.nada{color:var(--muted);}
+
+/* ============ Práctica al final de cada tema (practica.js) ============ */
+.card.practica{border-color:color-mix(in srgb, var(--s1) 45%, var(--border));}
+.practica-marcador{display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .9rem; font-size:.88rem; color:var(--ink2); margin:0 0 1.4rem;}
+.practica-barra{flex:1 1 8rem; max-width:18rem; height:.5rem; border-radius:99px; background:color-mix(in srgb, var(--ink) 10%, transparent); overflow:hidden;}
+.practica-barra i{display:block; height:100%; background:var(--s2); transition:width .3s;}
+.btn.chico{font-size:.8rem; padding:.2rem .6rem;}
+.practica-lista{display:flex; flex-direction:column; gap:1.1rem;}
+.preg{border:1px solid var(--border); border-radius:12px; padding:1rem 1.1rem; background:var(--bg);}
+.preg-q{display:flex; gap:.7rem; align-items:flex-start; line-height:1.6;}
+.preg-q>div{min-width:0; overflow-x:auto;}
+.preg-n{flex:0 0 auto; width:1.7rem; height:1.7rem; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;
+  font-size:.8rem; font-weight:700; background:color-mix(in srgb, var(--s1) 16%, transparent); color:var(--s1);}
+.preg-op{display:grid; grid-template-columns:repeat(auto-fit,minmax(12rem,1fr)); gap:.5rem; margin:.9rem 0 0;}
+.opcion{text-align:left; font:inherit; font-size:.95rem; padding:.55rem .8rem; border-radius:10px; cursor:pointer;
+  border:1px solid var(--border); background:var(--surface); color:var(--ink); overflow-x:auto;}
+.opcion:hover:not(:disabled){border-color:var(--s1);}
+.opcion:disabled{cursor:default;}
+.opcion.correcta{border-color:var(--s2); background:color-mix(in srgb, var(--s2) 16%, var(--surface)); font-weight:600;}
+.opcion.incorrecta{border-color:var(--s8); background:color-mix(in srgb, var(--s8) 13%, var(--surface));}
+.opcion:disabled:not(.correcta):not(.incorrecta){opacity:.55;}
+.practica-exp{margin:.9rem 0 0; padding:.75rem .9rem; border-radius:10px; font-size:.92rem; line-height:1.65; color:var(--ink2);
+  border-left:4px solid var(--s2); background:color-mix(in srgb, var(--s2) 7%, transparent);}
+.practica-exp.mal{border-left-color:var(--s8); background:color-mix(in srgb, var(--s8) 6%, transparent);}
+.practica-exp .veredicto{font-weight:700; color:var(--ink); margin:0 0 .3rem;}
+.practica-exp p{margin:0 0 .5rem;}
+.practica-exp .btn{margin-top:.3rem;}
+.preg .controls{margin:.8rem 0 0;}
+.preg-des{border-style:dashed;}
+.practica-res{margin:.6rem 0 0; padding:.6rem .8rem; border-radius:10px; background:color-mix(in srgb, var(--s4) 12%, transparent);}
+@keyframes destello{0%{box-shadow:0 0 0 3px var(--s4);}100%{box-shadow:0 0 0 0 transparent;}}
+.card.destello{animation:destello 1.8s ease-out;}
+/* avance de práctica en el mapa del ramo */
+.tema-item .avance{margin-left:.45rem; font-size:.75rem; font-weight:600; color:var(--muted);}
+.tema-item .avance.completo{color:var(--s2);}

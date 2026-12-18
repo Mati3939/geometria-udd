@@ -267,7 +267,11 @@ function activate(id){
   if(!keep)history.replaceState(null,'','#'+id);
   if(!m._built){
     if(m.pendiente)m._sec.append(fichaPendiente(m));
-    else m.build(m._sec);
+    else{
+      m.build(m._sec);
+      /* la tarjeta de práctica cierra el tema (assets/app/practica.js) */
+      if(window.practica&&window.PRACTICA&&window.PRACTICA[m.id]) window.practica(m._sec,m.id);
+    }
     m._built=true;
     renderMath(m._sec); // los módulos se construyen en diferido: KaTeX va acá
   }
