@@ -7,7 +7,7 @@ registrarPractica('numeros-reales',[
   {tipo:'des', q:R`Reduce a una sola potencia: $\left[\dfrac{\left(\frac15\right)^{8}\cdot\dfrac{1}{5^{-6}}}{\left(0{,}6-\frac25\right)^{-9}}\right]^{-2}$.`,
    pistas:[R`Escribe todas las bases como potencias de 5. Por ejemplo $\tfrac15=5^{-1}$.`,R`$0{,}6-\tfrac25=\tfrac35-\tfrac25=\tfrac15$.`],
    pasos:[
-     {tex:R`\left(\tfrac15\right)^8=5^{-8},\qquad \frac1{5^{-6}}=5^{6},\qquad \left(\tfrac15\right)^{-9}=5^{9}`, nota:'Todo en base 5.'},
+     {tex:R`\begin{gathered}\left(\tfrac15\right)^8=5^{-8}\\ \frac1{5^{-6}}=5^{6}\\ \left(\tfrac15\right)^{-9}=5^{9}\end{gathered}`, nota:'Todo en base 5.'},
      {tex:R`\frac{5^{-8}\cdot5^{6}}{5^{9}}=5^{-8+6-9}=5^{-11}`, nota:'Producto y cociente de potencias de igual base.'},
      {tex:R`\left(5^{-11}\right)^{-2}=5^{22}`, nota:'Potencia de una potencia.'}
    ], res:R`$5^{22}$`, ver:'Propiedades de las potencias'},
@@ -82,7 +82,7 @@ registrarPractica('ecuaciones',[
      {tex:R`\sqrt{2x^2+4x}=2x-8`, nota:'Se aísla la raíz y se divide por 2.'},
      {tex:R`2x^2+4x=4x^2-32x+64\ \Rightarrow\ x^2-18x+32=0`, nota:'Segundo cuadrado.'},
      {tex:R`(x-16)(x-2)=0\ \Rightarrow\ x=16\ \text{ o }\ x=2`, nota:'Candidatos.'},
-     {tex:R`x=16:\ 4+6=10=\sqrt{100}\ \checkmark\qquad x=2:\ \sqrt2+\sqrt8=3\sqrt2\neq\sqrt2`, nota:'Solo uno cumple la ecuación original.'}
+     {tex:R`\begin{gathered}x=16:\ 4+6=10=\sqrt{100}\ \checkmark\\ x=2:\ \sqrt2+\sqrt8=3\sqrt2\neq\sqrt2\end{gathered}`, nota:'Solo uno cumple la ecuación original.'}
    ], res:R`$x=16$`, ver:'Ecuaciones con raíces'},
   {tipo:'des', q:R`Resuelve $\dfrac{x}{x-2}-1=\dfrac{4}{x^2-4}$.`,
    pistas:[R`Anota primero qué valores no puede tomar $x$.`,R`Multiplica todo por $(x-2)(x+2)$.`],
@@ -95,7 +95,7 @@ registrarPractica('ecuaciones',[
    pistas:[R`Cambia de variable: $u=x^2$.`,R`Resuelve la cuadrática en $u$ y vuelve a $x$ sacando raíz con los dos signos.`],
    pasos:[
      {tex:R`u^2-5u+4=0\ \Rightarrow\ (u-1)(u-4)=0`, nota:'Con u = x².'},
-     {tex:R`x^2=1\ \Rightarrow\ x=\pm1\qquad x^2=4\ \Rightarrow\ x=\pm2`, nota:''}
+     {tex:R`\begin{gathered}x^2=1\ \Rightarrow\ x=\pm1\\ x^2=4\ \Rightarrow\ x=\pm2\end{gathered}`, nota:''}
    ], res:R`$x\in\{-2,-1,1,2\}$`, ver:'Ecuación cuadrática'},
   {tipo:'num', q:R`¿Para qué valor de $k$ la ecuación $2x^2-5x+k=0$ tiene una raíz doble?`, ok:25/8, tol:0.002,
    pistas:[R`Hay raíz doble cuando el discriminante vale cero.`],
@@ -106,7 +106,7 @@ registrarPractica('ecuaciones',[
   {tipo:'num', q:R`Si $x_1$ y $x_2$ son las raíces de $3x^2-6x-2=0$, calcula $x_1^2+x_2^2$ con tres decimales.`, ok:16/3, tol:0.002,
    pistas:[R`No hace falta calcular las raíces: usa $x_1+x_2$ y $x_1x_2$.`,R`$x_1^2+x_2^2=(x_1+x_2)^2-2x_1x_2$.`],
    pasos:[
-     {tex:R`x_1+x_2=-\tfrac{-6}{3}=2,\qquad x_1x_2=\tfrac{-2}{3}`, nota:'Relaciones entre raíces y coeficientes.'},
+     {tex:R`\begin{gathered}x_1+x_2=-\tfrac{-6}{3}=2\\ x_1x_2=\tfrac{-2}{3}\end{gathered}`, nota:'Relaciones entre raíces y coeficientes.'},
      {tex:R`x_1^2+x_2^2=2^2-2\cdot\left(-\tfrac23\right)=4+\tfrac43=\tfrac{16}{3}\approx5{,}333`, nota:''}
    ], ver:'discriminante'},
   {tipo:'num', q:R`Resuelve $5x-3(x-2)=4x+2$.`, ok:2, tol:1e-9,
@@ -121,7 +121,7 @@ registrarPractica('valor-absoluto',[
    pistas:[R`Equivale a $-1\le\dfrac{2x-1}{x+3}\le1$, con $x\neq-3$.`,R`El signo de $x+3$ no es fijo: separa en dos casos, $x>-3$ y $x<-3$.`],
    pasos:[
      {tex:R`x>-3:\quad -(x+3)\le2x-1\le x+3`, nota:'Multiplicar por x + 3 > 0 no da vuelta las desigualdades.'},
-     {tex:R`-x-3\le2x-1\Rightarrow x\ge-\tfrac23\qquad 2x-1\le x+3\Rightarrow x\le4`, nota:'Solución parcial [−2/3, 4].'},
+     {tex:R`\begin{gathered}-x-3\le2x-1\Rightarrow x\ge-\tfrac23\\ 2x-1\le x+3\Rightarrow x\le4\end{gathered}`, nota:'Solución parcial [−2/3, 4].'},
      {tex:R`x<-3:\quad x+3\le2x-1\le-(x+3)\ \Rightarrow\ x\ge4`, nota:'Incompatible con x < −3: no aporta soluciones.'}
    ], res:R`$x\in\left[-\tfrac23,\,4\right]$`, ver:'Ecuaciones e inecuaciones'},
   {tipo:'des', q:R`Resuelve $|3x-2|=7$.`,
@@ -158,7 +158,7 @@ registrarPractica('inecuaciones',[
    pistas:[R`No multipliques cruzado: pasa el 2 al lado izquierdo y junta en una fracción.`,R`Queda $\dfrac{5-x}{x-2}\ge0$. Haz la tabla de signos con los ceros 2 y 5.`],
    pasos:[
      {tex:R`\frac{x+1}{x-2}-2=\frac{x+1-2x+4}{x-2}=\frac{5-x}{x-2}\ge0`, nota:'Todo a un lado.'},
-     {tex:R`x<2:\ \frac{+}{-}<0\qquad 2<x<5:\ \frac{+}{+}>0\qquad x>5:\ \frac{-}{+}<0`, nota:'Signo en cada tramo.'},
+     {tex:R`\begin{gathered}x<2:\ \frac{+}{-}<0\\ 2<x<5:\ \frac{+}{+}>0\\ x>5:\ \frac{-}{+}<0\end{gathered}`, nota:'Signo en cada tramo.'},
      {tex:R`x\in(2,5]`, nota:'El 5 se incluye (numerador cero); el 2 no (denominador cero).'}
    ], res:R`$x\in(2,5]$`, lab:{objetos:[{tipo:'reciproca',a:3,h:2,k:1},{tipo:'lineal',m:0,n:2}]}, ver:'tabla de signos'},
   {tipo:'des', q:R`Resuelve $x^2-x-6>0$.`,

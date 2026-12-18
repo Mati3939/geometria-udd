@@ -60,7 +60,7 @@ registrarPractica('lineal-cuadratica',[
    pistas:[R`Si los dos lados perpendiculares al muro miden $x$, el lado paralelo mide $60-2x$.`,R`$A(x)=x(60-2x)$ es una parábola que abre hacia abajo.`],
    pasos:[
      {tex:R`A(x)=60x-2x^2`, nota:''},
-     {tex:R`h=-\frac{60}{2\cdot(-2)}=15,\qquad A(15)=15\cdot30=450`, nota:'Máximo en el vértice.'}
+     {tex:R`\begin{gathered}h=-\frac{60}{2\cdot(-2)}=15\\ A(15)=15\cdot30=450\end{gathered}`, nota:'Máximo en el vértice.'}
    ], ver:'Problemas de máximo y mínimo'},
   {tipo:'num', q:R`¿Cuál es el valor máximo de $f(x)=-x^2+4x+1$?`, ok:5, tol:1e-9,
    pistas:[R`El vértice está en $x=-\tfrac{b}{2a}$.`],
@@ -94,7 +94,7 @@ registrarPractica('exp-log',[
    pasos:[{tex:R`x=\log_2 10=\frac{\ln10}{\ln2}\approx3{,}322`, nota:'Cambio de base.'}], ver:'Ecuaciones exponenciales'},
   {tipo:'num', q:R`Calcula $\log_2 8+\log_3\tfrac19$.`, ok:1, tol:1e-9,
    pistas:[R`¿A qué exponente hay que elevar 2 para obtener 8? ¿Y 3 para obtener $\tfrac19$?`],
-   pasos:[{tex:R`\log_2 8=3,\qquad \log_3\tfrac19=-2,\qquad 3-2=1`, nota:''}], ver:'Propiedades de los logaritmos'},
+   pasos:[{tex:R`\begin{gathered}\log_2 8=3\\ \log_3\tfrac19=-2\\ 3-2=1\end{gathered}`, nota:''}], ver:'Propiedades de los logaritmos'},
   {tipo:'num', q:R`Una población crece según $P(t)=500\cdot2^{t/3}$, con $t$ en horas. ¿En cuántas horas llega a 4000?`, ok:9, tol:1e-6,
    pistas:[R`Divide por 500 y escribe 8 como potencia de 2.`],
    pasos:[{tex:R`2^{t/3}=8=2^3\ \Rightarrow\ \tfrac t3=3\ \Rightarrow\ t=9`, nota:''}], ver:'Ecuaciones exponenciales'},

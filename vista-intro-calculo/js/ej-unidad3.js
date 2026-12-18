@@ -57,7 +57,7 @@ registrarPractica('funciones-trig',[
    pasos:[{tex:R`\arcsen\tfrac12=\tfrac\pi6=30^\circ`, nota:'No 150°: está fuera del recorrido del arcoseno.'}], ver:'Funciones inversas'},
   {tipo:'num', q:R`Calcula $\cos\!\big(\arctan\tfrac34\big)$.`, ok:0.8, tol:1e-6,
    pistas:[R`Dibuja un triángulo rectángulo con catetos 3 (opuesto) y 4 (adyacente).`],
-   pasos:[{tex:R`\text{hipotenusa}=5,\qquad \cos\theta=\tfrac45=0{,}8`, nota:'El ángulo está en el I cuadrante.'}], ver:'Funciones inversas'},
+   pasos:[{tex:R`\begin{gathered}\text{hipotenusa}=5\\ \cos\theta=\tfrac45=0{,}8\end{gathered}`, nota:'El ángulo está en el I cuadrante.'}], ver:'Funciones inversas'},
   {tipo:'num', q:R`¿Cuántas soluciones tiene $\sen x=\tfrac12$ en $[0,2\pi)$?`, ok:2, tol:0,
    pistas:[R`El seno es positivo en el I y en el II cuadrante.`],
    pasos:[{tex:R`x=\tfrac\pi6\quad\text{y}\quad x=\tfrac{5\pi}6`, nota:''}], lab:{objetos:[{tipo:'seno',a:1,B:1,h:0,k:0},{tipo:'lineal',m:0,n:0.5}]}, ver:'Amplitud, período'},
