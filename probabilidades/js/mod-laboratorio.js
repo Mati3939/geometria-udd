@@ -42,15 +42,17 @@ function labDescriptiva(sec,op){
   let st={};
   P.dibujar(Q=>{ const a=st.a; if(!a||!a.length) return; const W=Q.ventana(), mn=st.min, mx=st.max, w=(mx-mn)/k||1;
     const cnt=Array(k).fill(0); a.forEach(x=>{ let i=Math.floor((x-mn)/w); if(i>=k) i=k-1; if(i<0) i=0; cnt[i]++; });
-    const H=W.yMax*0.58/Math.max(...cnt);
+    const H=W.yMax*0.5/Math.max(...cnt);
     cnt.forEach((n,i)=>{ if(n){ rect(Q,mn+i*w,W.yMax*0.32,mn+(i+1)*w,W.yMax*0.32+n*H,'--s1',.45,true); Q.texto(mn+(i+.5)*w,W.yMax*0.32+n*H,String(n),{color:'--ink2',tam:11,dx:-4,dy:-4}); } });
     const y0=W.yMax*0.17, bh=W.yMax*0.07, c2=Q.ctx;
     c2.save(); c2.strokeStyle=colorVar('--ink2'); c2.lineWidth=1.5;
     const ln=(x1,y1,x2,y2)=>{ c2.beginPath(); c2.moveTo(Q.X(x1),Q.Y(y1)); c2.lineTo(Q.X(x2),Q.Y(y2)); c2.stroke(); };
     ln(st.min,y0,st.q1,y0); ln(st.q3,y0,st.max,y0); ln(st.min,y0-bh/2,st.min,y0+bh/2); ln(st.max,y0-bh/2,st.max,y0+bh/2); c2.restore();
     rect(Q,st.q1,y0-bh,st.q3,y0+bh,'--s1',.15,true);
-    vline(Q,st.med,'--s2',null,true); vline(Q,st.media,'--s8','media');
-    Q.texto(st.med,W.yMax*0.93,'mediana',{color:'--s2',tam:12,dx:4,dy:14});
+    vline(Q,st.med,'--s2',null,true); vline(Q,st.media,'--s8',null);
+    const izq=st.media<=st.med;
+    Q.texto(st.media,W.yMax*0.95,'media',{color:'--s8',tam:12,dx:izq?-44:5});
+    Q.texto(st.med,W.yMax*0.88,'mediana',{color:'--s2',tam:12,dx:izq?5:-62});
     ticksX(Q,pasoBonito((W.xMax-W.xMin)/7)); });
   function dib(){
     const a=leerNums(txt); if(!a.length){ st={}; P.redibujar(); L.set([['datos','escribe algunos números']]); return; }
@@ -80,7 +82,7 @@ function labBayes(sec,op){
     vista.textContent=''; const g=el('div',{class:'pe-cuadros'});
     [[nVP,'vp'],[nFN,'fn'],[nFP,'fp'],[nVN,'vn']].forEach(([n,cl])=>{ for(let i=0;i<n;i++) g.append(el('span',{class:cl})); });
     vista.append(g,el('div',{class:'pe-ley'},el('span',{class:'vp'},`enfermos con positivo: ${nVP}`),el('span',{class:'fn'},`enfermos con negativo: ${nFN}`),el('span',{class:'fp'},`sanos con positivo: ${nFP}`),el('span',{class:'vn'},`sanos con negativo: ${nVN}`)));
-    L.set([['P(positivo)',fmt(VP+FP,4)],['P(enfermo | positivo)',fmt(post,4)],['P(sano | negativo)',fmt(VN/(VN+FN),4)],['de cada 1000 positivos, enfermos',fmt(post*1000,0)]]);
+    L.set([['P(positivo)',fmt(VP+FP,4)],['P(enfermo | positivo)',fmt(post,4)],['P(sano | negativo)',fmt(VN/(VN+FN),4)],['en 1000 positivos',fmt(post*1000,0)+' enfermos']]);
   }
   dib();
 }
@@ -99,11 +101,12 @@ function labDiscreta(sec,op){
   const caja=el('div',{class:'plot'}); c.append(caja);
   const P=Plano(caja,{xMin:0,xMax:10,yMin:0,yMax:1,alto:op.compacto?260:300});
   const L=lectura(c), zc=el('div'); c.append(zc); sec.append(c);
-  let pint=()=>{}; P.dibujar(Q=>pint(Q));
+  let pint=()=>{}, sk=null; P.dibujar(Q=>pint(Q));
   function armar(){
     zc.textContent=''; const D=DISC[dk]; val={}; D.par.forEach(([nom,a,b,pas,def])=>{ val[nom]=op[nom==='λ'?'lambda':nom]!=null?op[nom==='λ'?'lambda':nom]:def;
       controlValor(zc,{label:nom,min:a,max:b,paso:pas,valor:val[nom],unidad:'',onChange:v=>{ val[nom]=v; dib(); }}); });
-    controlValor(zc,{label:'k',min:0,max:100,paso:1,valor:k,unidad:'',onChange:v=>{k=Math.round(v);dib();}});
+    sk=controlValor(zc,{label:'k',min:0,max:100,paso:1,valor:k,unidad:'',onChange:v=>{k=Math.round(v);dib();}});
+    if(!op.compacto) pistaArrastre(zc,'Arrastra k sobre el eje.');
     if(dk==='binom'&&!op.compacto){ const b=el('button',{class:'btn'+(normal?' on':''),type:'button',onclick:()=>{ normal=!normal; b.classList.toggle('on',normal); dib(); }},'Aproximación normal'); zc.append(el('div',{class:'controls'},b)); }
     dib();
   }
@@ -117,6 +120,7 @@ function labDiscreta(sec,op){
       if(normal&&dk==='binom') Q.curva(x=>phi((x-mu)/sd)/sd,{color:'--s8',grosor:2});
       ticksX(Q,Math.max(1,Math.round(pasoBonito((b-a+2)/8))),v=>String(Math.round(v)));
       vline(Q,mu,'--s2','μ',true);
+      Q.manija(Math.min(b,Math.max(a,k)),0,x=>sk.fijar(Math.round(x)),{id:'k',color:'--s6',etiqueta:'k'});
     }); P.redibujar();
     const Pk=ps.filter(([x])=>x<=k).reduce((s,[,v])=>s+v,0), pk=(ps.find(([x])=>x===k)||[0,0])[1];
     const filas=[['P(X = k)',fmt(pk,4)],['P(X ≤ k)',fmt(Pk,4)],['P(X > k)',fmt(1-Pk,4)],['media · varianza',`${fmt(mu,3)} · ${fmt(sd*sd,3)}`]];
@@ -135,7 +139,7 @@ function labContinua(sec,op){
   const caja=el('div',{class:'plot'}); c.append(caja);
   const P=Plano(caja,{xMin:-4,xMax:4,yMin:0,yMax:1,alto:op.compacto?250:290});
   const L=lectura(c), zc=el('div'); c.append(zc); sec.append(c);
-  let pint=()=>{}; P.dibujar(Q=>pint(Q));
+  let pint=()=>{}, sa=null, sb=null; P.dibujar(Q=>pint(Q));
   const D=()=>dk==='normal'?{f:x=>phi((x-mu)/sd)/sd,F:x=>Phi((x-mu)/sd),lo:mu-4*sd,hi:mu+4*sd,m:mu,v:sd*sd}
     :dk==='expo'?{f:x=>x<0?0:lam*Math.exp(-lam*x),F:x=>x<0?0:1-Math.exp(-lam*x),lo:-0.5/lam,hi:5/lam,m:1/lam,v:1/(lam*lam)}
     :{f:x=>x>=ua&&x<=ub?1/(ub-ua):0,F:x=>x<ua?0:x>ub?1:(x-ua)/(ub-ua),lo:ua-(ub-ua)*.3,hi:ub+(ub-ua)*.3,m:(ua+ub)/2,v:(ub-ua)**2/12};
@@ -143,8 +147,9 @@ function labContinua(sec,op){
     if(dk==='normal'){ controlValor(zc,{label:'μ',min:-50,max:200,paso:.5,valor:mu,unidad:'',onChange:v=>{mu=v;dib();}}); controlValor(zc,{label:'σ',min:.1,max:50,paso:.1,valor:sd,unidad:'',onChange:v=>{sd=v;dib();}}); }
     else if(dk==='expo') controlValor(zc,{label:'λ',min:.05,max:5,paso:.05,valor:lam,unidad:'',onChange:v=>{lam=v;dib();}});
     else { controlValor(zc,{label:'desde',min:-10,max:10,paso:.5,valor:ua,unidad:'',onChange:v=>{ua=Math.min(v,ub-.5);dib();}}); controlValor(zc,{label:'hasta',min:-10,max:20,paso:.5,valor:ub,unidad:'',onChange:v=>{ub=Math.max(v,ua+.5);dib();}}); }
-    controlValor(zc,{label:'a',min:-250,max:250,paso:.05,valor:a,unidad:'',onChange:v=>{a=v;dib();}});
-    controlValor(zc,{label:'b',min:-250,max:250,paso:.05,valor:b,unidad:'',onChange:v=>{b=v;dib();}});
+    sa=controlValor(zc,{label:'a',min:-250,max:250,paso:.05,valor:a,unidad:'',onChange:v=>{a=v;dib();}});
+    sb=controlValor(zc,{label:'b',min:-250,max:250,paso:.05,valor:b,unidad:'',onChange:v=>{b=v;dib();}});
+    if(!op.compacto) pistaArrastre(zc,'Arrastra a y b sobre el eje para mover el área.');
     dib(); }
   function dib(){
     const d=D(); let mx=0; for(let i=0;i<=200;i++) mx=Math.max(mx,d.f(d.lo+(d.hi-d.lo)*i/200));
@@ -153,7 +158,10 @@ function labContinua(sec,op){
     pint=(Q=>{ Q.ejes(); const cx=Q.ctx;
       if(hi>lo){ cx.save(); cx.fillStyle=colorVar('--s6'); cx.globalAlpha=.4; cx.beginPath(); cx.moveTo(Q.X(lo),Q.Y(0)); for(let i=0;i<=160;i++){ const x=lo+(hi-lo)*i/160; cx.lineTo(Q.X(x),Q.Y(d.f(x))); } cx.lineTo(Q.X(hi),Q.Y(0)); cx.closePath(); cx.fill(); cx.restore(); }
       Q.curva(d.f,{color:'--s1',grosor:2.4}); vline(Q,d.m,'--s2','media',true);
-      ticksX(Q,pasoBonito((d.hi-d.lo)/7)); }); P.redibujar();
+      ticksX(Q,pasoBonito((d.hi-d.lo)/7));
+      const W=Q.ventana(), cl=x=>Math.min(W.xMax,Math.max(W.xMin,x));
+      Q.manija(cl(a),0,x=>sa.fijar(aPaso(x,.05)),{id:'a',color:'--s6',etiqueta:'a'});
+      Q.manija(cl(b),0,x=>sb.fijar(aPaso(x,.05)),{id:'b',color:'--s6',etiqueta:'b'}); }); P.redibujar();
     const pr=d.F(Math.max(a,b))-d.F(Math.min(a,b));
     const filas=[['P(a < X < b)',fmt(pr,4)],['P(X < a)',fmt(d.F(a),4)],['P(X > b)',fmt(1-d.F(b),4)],['media · desviación',`${fmt(d.m,3)} · ${fmt(Math.sqrt(d.v),3)}`]];
     if(dk==='normal') filas.push(['z de a · z de b',`${fmt((a-mu)/sd,3)} · ${fmt((b-mu)/sd,3)}`]);
