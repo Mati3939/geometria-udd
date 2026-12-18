@@ -50,7 +50,7 @@ function labTiro(sec,op){
   function leer(){
     const D=datos(), s=t!=null?Math.min(t,D.tv):0;
     L.set([['vₓ (constante)',fmtF(D.vx)+' m/s'],['v_y inicial',fmtF(D.vy)+' m/s'],['tiempo de vuelo',fmtF(D.tv)+' s'],['alcance',fmtF(D.alc)+' m'],
-      ['altura máxima',fmtF(D.hmax)+' m'+(D.vy>0?' en t = '+fmtF(D.ts)+' s':'')],['rapidez al llegar al suelo',fmtF(D.vimp)+' m/s'],
+      ['altura máxima',fmtF(D.hmax)+' m'],['llega arriba en',D.vy>0?fmtF(D.ts)+' s':'sale bajando'],['rapidez al llegar al suelo',fmtF(D.vimp)+' m/s'],
       ['en t: posición','('+fmtF(D.vx*s)+'; '+fmtF(h0+D.vy*s-G*s*s/2)+') m'],['en t: v_y',fmtF(D.vy-G*s)+' m/s']]);
   }
   function dib(){ if(!P) return armar(); P.redibujar(); leer(); }
@@ -123,8 +123,9 @@ function labChoque(sec,op){
     bloque(-2-w1/2,1.5,w1,'--s1','m₁'); bloque(2+w2/2,1.5,w2,'--s8','m₂');
     if(Math.abs(v1)>1e-9) Q.vector(-2-w1/2,1.5,-2-w1/2+v1*.5,1.5,{color:'--s1'});
     if(Math.abs(v2)>1e-9) Q.vector(2+w2/2,1.5,2+w2/2+v2*.5,1.5,{color:'--s8'});
-    bloque(-w1/2,-1.5,w1,'--s1','m₁'); bloque(w2/2+(e<1e-9?0:.15),-1.5,w2,'--s8','m₂');
-    if(R.acerca){ if(Math.abs(R.u1)>1e-9) Q.vector(-w1/2,-1.5,-w1/2+R.u1*.5,-1.5,{color:'--s1'}); if(Math.abs(R.u2)>1e-9) Q.vector(w2/2,-1.5,w2/2+R.u2*.5,-1.5,{color:'--s8'}); }
+    const sep=e<1e-9?0:1.2;
+    bloque(-sep-w1/2,-1.5,w1,'--s1','m₁'); bloque(sep+w2/2,-1.5,w2,'--s8','m₂');
+    if(R.acerca){ if(Math.abs(R.u1)>1e-9) Q.vector(-sep-w1/2,-1.5,-sep-w1/2+R.u1*.5,-1.1,{color:'--s1'}); if(Math.abs(R.u2)>1e-9) Q.vector(sep+w2/2,-1.5,sep+w2/2+R.u2*.5,-1.9,{color:'--s8'}); }
   });
   function dib(){ P.redibujar(); const R=res();
     if(!R.acerca){ L.set([['¿chocan?','no: con estas velocidades no se acercan'],['momentum',fmtF(R.p)+' kg·m/s']]); return; }
