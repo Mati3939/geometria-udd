@@ -150,8 +150,9 @@ function montarLaboratorio(sec, op){
     const W=Q.ventana();
     const px=pasoBonito((W.xMax-W.xMin)/5), py=pasoBonito((W.yMax-W.yMin)/5), et=v=>fmt(parseFloat(v.toFixed(6)));
     const x0=W.xMin<0&&W.xMax>0?0:W.xMin, y0=W.yMin<0&&W.yMax>0?0:W.yMin;
-    for(let k=Math.ceil(W.xMin/px);k*px<=W.xMax;k++) if(k) Q.texto(k*px,y0,et(k*px),{color:'--muted',tam:11,dx:-4,dy:13});
-    for(let k=Math.ceil(W.yMin/py);k*py<=W.yMax;k++) if(k) Q.texto(x0,k*py,et(k*py),{color:'--muted',tam:11,dx:5,dy:4});
+    const mx=(W.xMax-W.xMin)*.04, my=(W.yMax-W.yMin)*.04;
+    for(let k=Math.ceil((W.xMin+mx)/px);k*px<=W.xMax-mx;k++) if(k) Q.texto(k*px,y0,et(k*px),{color:'--muted',tam:11,dx:-4,dy:13});
+    for(let k=Math.ceil((W.yMin+my)/py);k*py<=W.yMax-my;k++) if(k) Q.texto(x0,k*py,et(k*py),{color:'--muted',tam:11,dx:5,dy:4});
     const g=x=>{ const y=f(x); return isFinite(y)&&Math.abs(y)<1e4?y:NaN; };
     /* curva cortada en saltos grandes (asíntotas) */
     const cx=Q.ctx; cx.save(); cx.strokeStyle=colorVar('--s1'); cx.lineWidth=2.8; cx.beginPath(); let ab=false, yAnt=null;
@@ -181,7 +182,7 @@ function montarLaboratorio(sec, op){
       tan.innerHTML='$$y='+rhs+'\\qquad\\text{(tangente en }x='+t(a)+')$$';
     }else tan.innerHTML='$$\\text{En }x='+String(r2(a)).replace('.','{,}')+'\\text{ la función o su derivada no existe}$$';
     renderMath(tan);
-    const A=ult, nada='ninguno en la vista', lst=v=>v.map(c=>fmt(c.x)).join('; ')||nada;
+    const A=ult, nada='—', lst=v=>v.map(c=>fmt(c.x)).join('; ')||nada;
     const ex=isFinite(fa);
     L.set([['f(a)',fmt(fa)],["f′(a)",ex?fmt(m):'no existe'],["f″(a)",ex?fmt(d2(a)):'no existe'],
       ['máx. local en x =',lst(A.c1.filter(c=>c.antes>0))],['mín. local en x =',lst(A.c1.filter(c=>c.antes<0))],['inflexión en x =',lst(A.c2)],
