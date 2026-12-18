@@ -14,10 +14,10 @@ function tarjeta(sec,titulo,partes){
   const c=el('div',{class:'card'});
   c.append(el('h3',{html:titulo}));
   for(const p of partes){
-    if(typeof p==='string') c.append(el('p',{html:p}));
-    else if(p.f) c.append(el('div',{class:'formula',html:'$$'+p.f+'$$'}));
-    else if(p.nota) c.append(el('p',{class:'note',html:p.nota}));
-    else if(p.lista) c.append(el('ul',{},...p.lista.map(x=>el('li',{html:x}))));
+    if(typeof p==='string') c.append(el('p',{html:escMathEn(p)}));
+    else if(p.f) c.append(el('div',{class:'formula',html:'$$'+escTex(p.f)+'$$'}));
+    else if(p.nota) c.append(el('p',{class:'note',html:escMathEn(p.nota)}));
+    else if(p.lista) c.append(el('ul',{},...p.lista.map(x=>el('li',{html:escMathEn(x)}))));
     else if(p.fig) p.fig(c);
   }
   sec.append(c);
