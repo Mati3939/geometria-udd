@@ -520,7 +520,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const t=temasDe(window._unidadActiva||MODULES[0].unidad)[+e.key-1];
       if(t)activate(t.id);
     }
-    else if(e.key==='Home'&&MODULES[0]){activate(MODULES[0].id);}
+    else if(e.key==='Home'){activate('practicar');}
   });
   /* relayout() remide y repinta TODOS los canvases/árboles registrados via
      addRelayout — dispararlo en cada evento 'resize' (decenas por segundo
