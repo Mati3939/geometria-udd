@@ -200,7 +200,7 @@ function labTCL(sec,op){
     P.fijarVentana(a,b,-mx*.06,mx*1.12);
     pint=(Q=>{ Q.ejes(); dens.forEach((d,i)=>{ if(d) rect(Q,a+i*w,0,a+(i+1)*w,d,'--s1',.45,true); }); Q.curva(x=>phi((x-Pb.m)/se)/se,{color:'--s8',grosor:2.4}); ticksX(Q,pasoBonito((b-a)/7)); }); P.redibujar();
     const m=xs.reduce((s,x)=>s+x,0)/M, s=Math.sqrt(xs.reduce((t,x)=>t+(x-m)**2,0)/(M-1));
-    L.set([['μ de la población',fmt(Pb.m,3)],['σ/√n (teórica)',fmt(se,4)],['media de los promedios',fmt(m,3)],['desviación de los promedios',fmt(s,4)]]);
+    L.set([['μ de la población',fmt(Pb.m,3)],['σ/√n (teórica)',fmt(se,4)],['media de los promedios',fmt(m,3)],['σ de los promedios',fmt(s,4)]]);
   }
   dib();
 }
