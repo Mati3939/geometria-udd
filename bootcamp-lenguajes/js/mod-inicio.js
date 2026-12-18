@@ -3,15 +3,16 @@
    en gris todavía no están escritos (core.js les pinta una ficha con lo que van
    a cubrir). */
 registerModule({
-  id:'inicio', title:'Repaso por tema', unidad:'inicio',
-  lead:'Cada tema parte con lo esencial (sus fórmulas) y debajo tiene la explicación con figuras que se pueden mover.',
+  id:'inicio', title:'Apuntes por lenguaje', unidad:'inicio',
+  lead:'Teoría de C++, Java y C#, tema por tema, con el mismo ejemplo escrito en los tres lenguajes cuando sirve compararlos.',
   build(sec){
     const C=window.CURSO;
 
     const intro=el('div',{class:'card'});
     intro.append(el('h3',{},'Cómo se usa'));
-    intro.append(el('p',{},'Para estudiar conviene partir por ',el('b',{},'✏️ Practicar'),': ejercicios tipo prueba con pistas y resolución paso a paso. Este repaso sirve cuando un ejercicio te deja una duda.'));
-    intro.append(el('p',{class:'note'},'En las figuras, los puntos con halo se arrastran con el mouse o con el dedo. Cada tema tiene su propia dirección para compartirlo.'));
+    intro.append(el('p',{},'Cada pestaña de arriba es un lenguaje. Los temas se leen de corrido: primero la idea, después el código comentado y al final lo que suele confundir.'));
+    intro.append(el('p',{},'Cuando un bloque de código tiene botones ',el('b',{},'C++ · Java · C#'),', puedes cambiar de lenguaje o tocar ',el('b',{},'Ver juntos'),' para compararlos.'));
+    intro.append(el('p',{class:'note'},'Las figuras de memoria y de polimorfismo se recorren paso a paso con los botones.'));
     sec.append(intro);
 
     const unidades=[...new Set(window.MODULES.map(m=>m.unidad))].filter(u=>!['inicio','lab','practica'].includes(u));

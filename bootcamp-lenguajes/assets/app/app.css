@@ -794,3 +794,15 @@ details.card.plegable[open]{padding-bottom:1.4rem;}
 .bl-poli .fila{display:flex; justify-content:space-between; gap:.8rem; border-bottom:1px dashed var(--border); padding:.2rem 0;}
 .bl-poli .fila .k{color:var(--muted);} .bl-poli .fila .v{font-family:ui-monospace,Consolas,monospace; font-weight:700;}
 .bl-poli .fila.gana .v{color:var(--s2);}
+
+/* ---- Ramos de teoría: comparador de código y tablas ---- */
+.comp{margin:.6rem 0}
+.comp-bts{margin-bottom:.3rem}
+.comp-nom{margin:.6rem 0 .2rem; font-weight:700; color:var(--ink2); font-size:.9rem}
+.tabla-scroll{overflow-x:auto; margin:.6rem 0}
+.tabla-teoria{border-collapse:collapse; width:100%; font-size:.92rem}
+.tabla-teoria th,.tabla-teoria td{border-bottom:1px solid var(--border); padding:.4rem .5rem; text-align:left; vertical-align:top}
+.tabla-teoria thead th{color:var(--ink2); border-bottom:2px solid var(--border)}
+.tabla-teoria tbody th{font-weight:600; color:var(--ink2); white-space:nowrap}
+.tabla-teoria code,.card p code,.card li code{font-family:ui-monospace,Consolas,monospace; font-size:.9em; background:var(--surface-2,rgba(127,127,127,.12)); padding:.05em .3em; border-radius:4px}
+.card p.idea{font-size:1.05rem; border-left:3px solid var(--s1); padding:.2rem 0 .2rem .8rem; margin:.2rem 0 .8rem}

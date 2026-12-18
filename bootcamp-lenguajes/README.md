@@ -1,9 +1,12 @@
-# Bootcamp de Lenguajes de Programación
+# Bootcamp de Lenguajes
 
-App de estudio con el mismo molde que las otras apps del repo.
+Apuntes de teoría de C++, Java y C#, con una pestaña por lenguaje y una para compararlos.
 
-- **Practicar:** 46 ejercicios tipo prueba en 9 temas: C, C++ (punteros, clases, headers, vector y tuple), Java (herencia, colecciones, Swing), C# (propiedades, virtual y override, WPF) y Python en el servidor (FastAPI y WebSockets).
-- **Laboratorio:** seis programas de C++ recorridos paso a paso mostrando la pila, el montón y a qué apunta cada puntero, y un comparador de qué método corre según el lenguaje, el tipo declarado y el objeto real.
-- **Repaso:** una tarjeta "Lo esencial" por tema y el resto plegado.
+- **C++:** cómo se compila, paso de parámetros, punteros y memoria, clases, herencia con virtual y la biblioteca estándar.
+- **Java:** clases y la JVM, herencia e interfaces, colecciones, excepciones y Swing.
+- **C#:** propiedades y .NET, herencia con virtual y override, y WPF.
+- **Comparar:** tablas y el mismo código en los tres lenguajes.
+
+Los bloques de código con botones C++ · Java · C# cambian de lenguaje o se ven juntos. Las figuras de memoria (pila, montón y punteros) y de polimorfismo se recorren paso a paso.
 
 Es estática: basta abrir `index.html` o publicarla con GitHub Pages.

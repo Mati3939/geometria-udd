@@ -163,7 +163,11 @@ function buildShell(){
      tres cosas que se hacen en la app. Practicar va primero porque es para lo
      que se abre; los temas de cada unidad viven dentro de Repaso (el mapa del
      ramo), y al abrir uno queda marcada esa sección. */
-  const SECCIONES=[['practica','✏️ Practicar'],['lab','🧪 Laboratorio'],['inicio','📖 Repaso']]
+  /* Ramos de teoría (window.CURSO.teoria): la barra lista el índice y una
+     pestaña por unidad, y cada tema se lee completo, sin plegar. */
+  const SECCIONES=(window.CURSO&&window.CURSO.teoria
+    ? [['inicio','🗂️ Índice'],...Object.entries(window.CURSO.pestanas||{})]
+    : [['practica','✏️ Practicar'],['lab','🧪 Laboratorio'],['inicio','📖 Repaso']])
     .filter(([u])=>temasDe(u).length);
   SECCIONES.forEach(([u,et])=>{
     const temas=temasDe(u);
@@ -277,7 +281,7 @@ function activate(id){
       m.build(m._sec);
       /* los temas de las unidades se leen como repaso corto: lo esencial
          arriba y las tarjetas con figuras plegadas (resumirTema, más abajo) */
-      if(/^(I|II|III|IV|V)$/.test(m.unidad)) resumirTema(m);
+      if(/^(I|II|III|IV|V)$/.test(m.unidad)&&!(window.CURSO&&window.CURSO.teoria)) resumirTema(m);
     }
     m._built=true;
     renderMath(m._sec); // los módulos se construyen en diferido: KaTeX va acá
@@ -521,7 +525,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       const t=temasDe(window._unidadActiva||MODULES[0].unidad)[+e.key-1];
       if(t)activate(t.id);
     }
-    else if(e.key==='Home'){activate('practicar');}
+    else if(e.key==='Home'){activate(moduloPorId('practicar')?'practicar':'inicio');}
   });
   /* relayout() remide y repinta TODOS los canvases/árboles registrados via
      addRelayout — dispararlo en cada evento 'resize' (decenas por segundo

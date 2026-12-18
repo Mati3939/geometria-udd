@@ -216,9 +216,5 @@ function montarLaboratorio(sec,op){
 }
 window.montarLaboratorio=montarLaboratorio;
 
-registerModule({
-  id:'laboratorio', title:'Laboratorio', unidad:'lab',
-  lead:'Dos herramientas: programas de C++ recorridos paso a paso para ver la pila, el montón y los punteros, y un comparador de qué método corre en cada lenguaje.',
-  build(sec){ montarLaboratorio(sec,{}); }
-});
+/* Ramo de teoría: el laboratorio no tiene pestaña propia; sus figuras se usan dentro de los temas. */
 })();
