@@ -664,3 +664,54 @@ kbd{border:1px solid var(--border); border-bottom-width:2px; border-radius:5px; 
 /* avance de práctica en el mapa del ramo */
 .tema-item .avance{margin-left:.45rem; font-size:.75rem; font-weight:600; color:var(--muted);}
 .tema-item .avance.completo{color:var(--s2);}
+
+/* ============ Rediseño: Practicar (practicar.js) ============ */
+.practicar .card.continuar{display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;}
+.practicar .card.continuar .note{margin:0;}
+.practicar-cab{display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin-bottom:1rem;}
+.practicar-cab h3{margin:0 !important;}
+.practicar-temas{display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr)); gap:.6rem;}
+.tema-ej{display:flex; flex-direction:column; align-items:flex-start; gap:.3rem; text-align:left; font:inherit; cursor:pointer;
+  padding:.8rem .9rem; border-radius:12px; border:1px solid var(--border); background:var(--bg); color:var(--ink);}
+.tema-ej:hover{border-color:var(--s1);}
+.tema-ej .t{font-weight:600; line-height:1.35;}
+.tema-ej .avance{font-size:.78rem; color:var(--muted);}
+.tema-ej .avance.completo{color:var(--s2); font-weight:600;}
+.tema-ej .barra{width:100%; height:.35rem; border-radius:99px; background:color-mix(in srgb, var(--ink) 9%, transparent); overflow:hidden;}
+.tema-ej .barra i{display:block; height:100%; background:var(--s2);}
+.practicar-barra{display:flex; align-items:center; flex-wrap:wrap; gap:.6rem .9rem; margin:0 0 1rem;}
+.practicar-tit{font-size:1rem;}
+.practicar-puntos{display:flex; flex-wrap:wrap; gap:.3rem; margin-left:auto;}
+.practicar-puntos .pt{width:.85rem; height:.85rem; border-radius:50%; padding:0; cursor:pointer;
+  border:1.5px solid var(--axis); background:transparent;}
+.practicar-puntos .pt.bien{background:var(--s2); border-color:var(--s2);}
+.practicar-puntos .pt.mal{background:var(--s8); border-color:var(--s8);}
+.practicar-puntos .pt.actual{outline:2px solid var(--s1); outline-offset:2px;}
+.card.ejercicio .ej-meta{font-size:.8rem; color:var(--muted); margin:0 0 .6rem;}
+.card.ejercicio .ej-meta span{color:var(--s1); font-weight:700;}
+.ej-q{font-size:1.08rem; line-height:1.7; margin:0 0 1rem; overflow-x:auto;}
+.ej-ayudas{display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0;}
+.pista-caja{margin:.6rem 0 0; padding:.6rem .85rem; border-radius:10px; font-size:.95rem; line-height:1.6;
+  background:color-mix(in srgb, var(--s4) 13%, transparent); border-left:4px solid var(--s4);}
+.ej-sub{font-weight:700; margin:1.2rem 0 .3rem !important;}
+.ej-pie{margin-top:1.2rem;}
+.veredicto{font-weight:700; margin:.7rem 0 0 !important;}
+.veredicto.bien{color:var(--s2);} .veredicto.mal{color:var(--s8);}
+.ej-lab .lab-grid{margin-top:.6rem;}
+.card.fin p{font-size:1.05rem;}
+/* repaso corto de cada tema (core.js · resumirTema) */
+.card.esencial{border-color:color-mix(in srgb, var(--s1) 45%, var(--border));}
+.card.esencial .esencial-tit{font-size:.85rem; font-weight:700; color:var(--ink2); margin:1rem 0 .2rem;}
+details.card.plegable{padding-top:0; padding-bottom:0; margin:.7rem 0;}
+details.card.plegable>summary{list-style:none; cursor:pointer; padding:1.05rem 0;}
+details.card.plegable>summary::-webkit-details-marker{display:none;}
+details.card.plegable>summary h3{display:inline; margin:0; font-size:1.08rem; font-weight:700;}
+details.card.plegable>summary::after{content:"＋"; float:right; color:var(--muted);}
+details.card.plegable[open]>summary::after{content:"−";}
+details.card.plegable[open]{padding-bottom:1.4rem;}
+
+/* laboratorio dentro de un ejercicio: sin tarjetas anidadas */
+.lab-compacto>.card{background:none;border:0;box-shadow:none;padding:0;margin:0 0 .6rem}
+.lab-compacto>.card>h3{display:none}
+.ej-lab{margin-top:.8rem}
+.ej-lab>.btn{margin-top:.2rem}

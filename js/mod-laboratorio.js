@@ -1,10 +1,14 @@
 /* Laboratorio: un plano libre donde se agregan rectas, vectores y cónicas, con
    sus ecuaciones, sus elementos y las relaciones entre cada par. Muestra
    resultados, nunca el desarrollo. */
-registerModule({
-  id:'laboratorio', title:'Laboratorio', unidad:'lab',
-  lead:'Rectas, vectores y cónicas en un mismo plano. Se agregan con un clic o escribiendo su ecuación general, y la app indica sus elementos y cómo se relacionan entre sí.',
-  build(sec){
+/* montarLaboratorio(mount, {objetos, compacto})
+   Se usa en la pestaña Laboratorio y, en versión compacta (sin la tarjeta de
+   agregar objetos), dentro de un ejercicio de Practicar con los objetos del
+   enunciado ya cargados: objetos=[{tipo:'elipse',h:0,k:0,a:5,b:3,orient:'h'},…].
+   Los objetos del plano se arrastran: el centro de una cónica, la punta de un
+   vector y dos puntos de una recta (corte con el eje y, y otro que la gira). */
+function montarLaboratorio(sec, op){
+    op=op||{};
     const TIPOS={
       recta:{t:'Recta',n:'r'}, vector:{t:'Vector',n:'v'}, circ:{t:'Circunferencia',n:'C'},
       elipse:{t:'Elipse',n:'E'}, parabola:{t:'Parábola',n:'P'}, hiperbola:{t:'Hipérbola',n:'H'}
@@ -246,6 +250,7 @@ registerModule({
 
     /* ---------- tarjeta de entrada ---------- */
     const c0=el('div',{class:'card'});
+    if(op.compacto) c0.style.display='none';
     c0.append(el('h3',{},'Agregar objetos'));
     const barra=el('div',{class:'controls'});
     Object.keys(TIPOS).forEach(t=>barra.append(el('button',{class:'btn',type:'button',
@@ -280,8 +285,21 @@ registerModule({
     const cP=el('div',{class:'card'});
     cP.append(el('h3',{},'Plano'));
     const caja=el('div'); cP.append(caja);
-    const P=Plano(caja,{xMin:-9.5,xMax:9.5,yMin:-6.5,yMax:6.5,alto:440,iso:true});
-    cP.append(el('p',{class:'note'},'Los puntos rojos son las intersecciones. El objeto elegido se dibuja más grueso y con sus puntos notables.'));
+    /* ventana: la de siempre, agrandada si la figura del enunciado no cabe */
+    const ven={xMin:-9.5,xMax:9.5,yMin:-6.5,yMax:6.5};
+    (op.objetos||[]).forEach(o=>{
+      const h=o.h||0, k=o.k||0;
+      const ext={circ:[o.r,o.r], elipse:o.orient==='v'?[o.b,o.a]:[o.a,o.b], parabola:[Math.abs(o.p||1)*3,Math.abs(o.p||1)*3],
+        hiperbola:[(o.a||1)+2,(o.b||1)+2], vector:null}[o.tipo];
+      const caja2=o.tipo==='vector'?[Math.min(0,o.vx),Math.max(0,o.vx),Math.min(0,o.vy),Math.max(0,o.vy)]
+        : ext?[h-ext[0],h+ext[0],k-ext[1],k+ext[1]]:null;
+      if(!caja2) return;
+      ven.xMin=Math.min(ven.xMin,caja2[0]-1); ven.xMax=Math.max(ven.xMax,caja2[1]+1);
+      ven.yMin=Math.min(ven.yMin,caja2[2]-1); ven.yMax=Math.max(ven.yMax,caja2[3]+1);
+    });
+    const P=Plano(caja,Object.assign(ven,{alto:op.compacto?360:440,iso:true}));
+    const notaPlano=el('p',{class:'note'},'Los puntos rojos son las intersecciones. El objeto elegido se dibuja más grueso y con sus puntos notables.');
+    cP.append(notaPlano);
     const relBox=el('div',{class:'lab-rel'});
     cP.append(relBox);
 
@@ -291,6 +309,7 @@ registerModule({
     const det=el('div',{class:'lab-det'});
     cO.append(lista,det);
     grid.append(cP,cO);
+    if(op.compacto) grid.classList.add('lab-compacto');
     sec.append(grid);
 
     /* ---------- dibujo ---------- */
@@ -346,6 +365,19 @@ registerModule({
         }
       }
       for(const r of rels) r.pts.forEach(p=>Q.punto(p[0],p[1],{color:'--s8',r:4.5}));
+      /* manijas: arrastrar un objeto lo selecciona y mueve sus controles */
+      const mover=(o,cambios)=>{
+        if(sel!==o.id){ sel=o.id; todo(true); }
+        for(const [k,v] of Object.entries(cambios)) if(refs.ctl&&refs.ctl[k]) refs.ctl[k].fijar(v);
+      };
+      for(const o of objs.filter(x=>x.vis)){
+        if(o.tipo==='vector') Q.manija(o.vx,o.vy,(x,y)=>mover(o,{vx:aPaso(x,.5),vy:aPaso(y,.5)}),{color:o.color,id:o.id});
+        else if(o.tipo==='recta'){
+          Q.manija(0,o.n,(x,y)=>mover(o,{n:aPaso(y,.5)}),{color:o.color,id:o.id+'n'});
+          Q.manija(3,3*o.m+o.n,(x,y)=>mover(o,{m:aPaso((y-o.n)/3,.1)}),{color:o.color,id:o.id+'m',r:5});
+        }
+        else Q.manija(o.h,o.k,(x,y)=>mover(o,{h:aPaso(x,.5),k:aPaso(y,.5)}),{color:o.color,id:o.id});
+      }
     });
 
     /* ---------- lista, detalle y relaciones ---------- */
@@ -391,7 +423,7 @@ registerModule({
           todo();
         }});
       }
-      det.append(el('button',{class:'btn',type:'button',onclick:()=>{
+      if(!op.compacto) det.append(el('button',{class:'btn',type:'button',onclick:()=>{
         objs=objs.filter(x=>x!==o); sel=objs.length?objs[objs.length-1].id:null; todo(true);
       }},'Quitar '+o.nombre));
     }
@@ -403,6 +435,11 @@ registerModule({
     }
     function pintarRelaciones(){
       relBox.textContent='';
+      /* dentro de un ejercicio, con un solo objeto no hay nada que relacionar */
+      const pocos=op.compacto&&objs.filter(o=>o.vis).length<2;
+      relBox.style.display=notaPlano.style.display=pocos?'none':'';
+      lista.style.display=op.compacto&&objs.length<2?'none':'';
+      if(pocos) return;
       relBox.append(el('h4',{},'Relaciones'));
       if(!rels.length){ relBox.append(el('p',{class:'note'},'Con dos objetos visibles o más, aquí aparece cómo se relaciona cada par.')); return; }
       const etq={corta:'se cortan',toca:'se tocan',nada:'no se cortan'};
@@ -422,11 +459,20 @@ registerModule({
       P.redibujar();
     }
 
-    nuevo('elipse',{h:2,k:-1,a:3,b:2,orient:'h'});
-    nuevo('recta',{m:.5,n:-1.5});
-    nuevo('circ',{h:-4,k:2.5,r:2});
-    nuevo('vector',{vx:2,vy:3});
+    if(op.objetos&&op.objetos.length) op.objetos.forEach(o=>{ const {tipo,...p}=o; nuevo(tipo,p); });
+    else{
+      nuevo('elipse',{h:2,k:-1,a:3,b:2,orient:'h'});
+      nuevo('recta',{m:.5,n:-1.5});
+      nuevo('circ',{h:-4,k:2.5,r:2});
+      nuevo('vector',{vx:2,vy:3});
+    }
     sel=objs[0].id;
     todo(true);
-  }
+}
+window.montarLaboratorio=montarLaboratorio;
+
+registerModule({
+  id:'laboratorio', title:'Laboratorio', unidad:'lab',
+  lead:'Rectas, vectores y cónicas en un mismo plano. Se agregan con un clic o escribiendo su ecuación general, se arrastran con el dedo o el mouse, y la app indica sus elementos y cómo se relacionan entre sí.',
+  build(sec){ montarLaboratorio(sec,{}); }
 });
