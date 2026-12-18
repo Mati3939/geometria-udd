@@ -384,13 +384,17 @@ function Plano(mount, opts){
 /* Derivación algebraica revelada línea a línea por el Stepper.
    lineas: [{tex:'x^2=4', nota:'Se resta 1 a ambos lados.'}]
    El LaTeX va SIN delimitadores: la primitiva agrega $$…$$. */
+/* < y > dentro de una fórmula que va por innerHTML se leerían como etiquetas
+   («2<x<5» rompe la línea): se escapan, y KaTeX lee el texto ya decodificado. */
+function escTex(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escMathEn(s){ return String(s).replace(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g,m=>m.replace(/</g,'&lt;').replace(/>/g,'&gt;')); }
 function Pasos(mount, lineas, opts){
   opts=opts||{};
   const caja=el('div',{class:'pasos'});
   if(opts.titulo)mount.append(el('p',{class:'note',style:'font-weight:600'},opts.titulo));
   const filas=lineas.map(L=>{
     const f=el('div',{class:'pasos-linea'},
-      el('div',{class:'pasos-tex',html:'$$'+L.tex+'$$'}),
+      el('div',{class:'pasos-tex',html:'$$'+escTex(L.tex)+'$$'}),
       el('div',{class:'pasos-nota',html:L.nota||''}));
     caja.append(f); return f;
   });
