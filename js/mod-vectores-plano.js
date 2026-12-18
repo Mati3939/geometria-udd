@@ -74,13 +74,14 @@ registerModule({
       const dx=Bx-Ax, dy=By-Ay;
       P.ejes();
       catetos(P,Ax,Ay,dx,dy,['dx','dy']);
-      P.punto(Ax,Ay,{color:'--s4',r:5,etiqueta:'A'});
-      P.punto(Bx,By,{color:'--s4',r:5,etiqueta:'B'});
       P.vector(Ax,Ay,Bx,By,{color:'--s7',grosor:3.2,etiqueta:'AB'});
+      P.manija(Ax,Ay,(x,y)=>{ sAx.fijar(aPaso(x,.5)); sAy.fijar(aPaso(y,.5)); },{color:'--s4',etiqueta:'A',id:'A'});
+      P.manija(Bx,By,(x,y)=>{ sBx.fijar(aPaso(x,.5)); sBy.fijar(aPaso(y,.5)); },{color:'--s4',etiqueta:'B',id:'B'});
       P.parametrica(s=>[dx*s,dy*s],0,1,{color:'--grid',grosor:2,guiones:true});
       P.punto(dx,dy,{color:'--muted',r:3});
       P.texto(dx,dy,'misma AB, desde O',{color:'--muted',dx:8,dy:-8,tam:11});
     });
+    pistaArrastre(c2,'Arrastra los puntos A y B.');
     const leerC2=lectura(c2);
     function actualizarC2(){
       P2.redibujar();
@@ -92,13 +93,13 @@ registerModule({
         ['‖AB‖', Math.hypot(dx,dy).toFixed(3)]
       ]);
     }
-    controlValor(c2,{label:'Ax',min:-4,max:4,paso:0.5,valor:Ax,unidad:'',
+    const sAx=controlValor(c2,{label:'Ax',min:-4,max:4,paso:0.5,valor:Ax,unidad:'',
       onChange:v=>{Ax=v; actualizarC2();}});
-    controlValor(c2,{label:'Ay',min:-4,max:4,paso:0.5,valor:Ay,unidad:'',
+    const sAy=controlValor(c2,{label:'Ay',min:-4,max:4,paso:0.5,valor:Ay,unidad:'',
       onChange:v=>{Ay=v; actualizarC2();}});
-    controlValor(c2,{label:'Bx',min:-4.5,max:4.5,paso:0.5,valor:Bx,unidad:'',
+    const sBx=controlValor(c2,{label:'Bx',min:-4.5,max:4.5,paso:0.5,valor:Bx,unidad:'',
       onChange:v=>{Bx=v; actualizarC2();}});
-    controlValor(c2,{label:'By',min:-4.5,max:4.5,paso:0.5,valor:By,unidad:'',
+    const sBy=controlValor(c2,{label:'By',min:-4.5,max:4.5,paso:0.5,valor:By,unidad:'',
       onChange:v=>{By=v; actualizarC2();}});
 
     leyenda(c2,[['--s4','A y B'],['--s7','AB (la flecha)'],['--s1','dx = x₂ − x₁'],['--s2','dy = y₂ − y₁']]);
@@ -138,6 +139,8 @@ registerModule({
       if(t>=7){
         P.vector(0,0,u1-v1,u2-v2,{color:'--s6',grosor:3.2,etiqueta:'u−v'});
       }
+      P.manija(u1,u2,(x,y)=>{ su1.fijar(aPaso(x,.5)); su2.fijar(aPaso(y,.5)); },{color:'--s1',id:'u'});
+      P.manija(bx+v1,by+v2,(x,y)=>{ sv1.fijar(aPaso(x-bx,.5)); sv2.fijar(aPaso(y-by,.5)); },{color:'--s2',id:'v'});
       leerC3.set([
         ['u', '('+u1+', '+u2+')'],
         ['v', '('+v1+', '+v2+')'],
@@ -146,13 +149,14 @@ registerModule({
       ]);
     },{duracion:9});
 
-    controlValor(c3,{label:'u₁',min:-4,max:4,paso:0.5,valor:u1,unidad:'',
+    pistaArrastre(c3,'Arrastra la punta de u (azul) y la de v (verde). La barra de tiempo recorre la construcción.');
+    const su1=controlValor(c3,{label:'u₁',min:-4,max:4,paso:0.5,valor:u1,unidad:'',
       onChange:v=>{u1=v;}});
-    controlValor(c3,{label:'u₂',min:-4,max:4,paso:0.5,valor:u2,unidad:'',
+    const su2=controlValor(c3,{label:'u₂',min:-4,max:4,paso:0.5,valor:u2,unidad:'',
       onChange:v=>{u2=v;}});
-    controlValor(c3,{label:'v₁',min:-4,max:4,paso:0.5,valor:v1,unidad:'',
+    const sv1=controlValor(c3,{label:'v₁',min:-4,max:4,paso:0.5,valor:v1,unidad:'',
       onChange:v=>{v1=v;}});
-    controlValor(c3,{label:'v₂',min:-4,max:4,paso:0.5,valor:v2,unidad:'',
+    const sv2=controlValor(c3,{label:'v₂',min:-4,max:4,paso:0.5,valor:v2,unidad:'',
       onChange:v=>{v2=v;}});
 
     leyenda(c3,[['--s1','u'],['--s2','v'],['--s7','u + v'],['--s8','−v'],['--s6','u − v']]);
@@ -181,7 +185,11 @@ registerModule({
       } else {
         P.punto(0,0,{color:'--muted',r:5,etiqueta:'λv = 0⃗'});
       }
+      /* la manija se mueve sobre la recta de v: se proyecta el puntero */
+      const n2=vFijo[0]*vFijo[0]+vFijo[1]*vFijo[1];
+      P.manija(lx,ly,(x,y)=>sLam.fijar(aPaso((x*vFijo[0]+y*vFijo[1])/n2,.1)),{color:lam<0?'--s8':'--s7',id:'lv'});
     });
+    pistaArrastre(c4,'Arrastra la punta de λv a lo largo de su recta, también hacia el otro lado del origen.');
     const leerC4=lectura(c4);
     function actualizarC4(){
       P4.redibujar();
@@ -198,7 +206,7 @@ registerModule({
         ['sentido', sentido]
       ]);
     }
-    controlValor(c4,{label:'λ',min:-3,max:3,paso:0.1,valor:lam,unidad:'',
+    const sLam=controlValor(c4,{label:'λ',min:-3,max:3,paso:0.1,valor:lam,unidad:'',
       onChange:v=>{ lam=v; P4.redibujar(); actualizarC4(); }});
     actualizarC4();
 

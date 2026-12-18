@@ -186,6 +186,13 @@ function instalarManijas(P, L){
   c.addEventListener('pointercancel',soltar);
 }
 
+/* Redondea al paso de un deslizador sin dejar colas de coma flotante
+   (0.30000000000000004). Lo usan las manijas para caer en valores que el
+   control acepta. */
+function aPaso(v,paso){ return parseFloat((Math.round(v/paso)*paso).toFixed(6)); }
+/* Línea corta bajo un lienzo que avisa qué se puede arrastrar. */
+function pistaArrastre(mount,texto){ mount.append(el('p',{class:'pista'},'✋ '+texto)); }
+
 /* Canvas con DPR correcto. Devuelve {canvas, ctx, w, h, medir}. */
 function lienzo(mount, alto){
   const canvas=el('canvas',{class:'lienzo'});

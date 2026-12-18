@@ -35,7 +35,7 @@ registerModule({
     const cajaC1=el('div',{class:'plot'}); c1.append(cajaC1);
     const P1=Plano(cajaC1,{xMin:-7.5,xMax:7.5,yMin:-4.6,yMax:4.6,alto:340,iso:true});
     const leerC1=lectura(c1);
-    P1.animar((P,t)=>{
+    const A1=P1.animar((P,t)=>{
       const th=t*Math.PI/4;   /* una vuelta completa cada 8 s */
       const Px=aC1*Math.cos(th), Py=bC1*Math.sin(th);
       P.ejes();
@@ -44,7 +44,7 @@ registerModule({
       P.parametrica(s=>[F2[0]+(Px-F2[0])*s,F2[1]+(Py-F2[1])*s],0,1,{color:'--s2',grosor:2.4});
       P.punto(F1[0],F1[1],{color:'--s4',r:5}); P.texto(F1[0],F1[1],'F1',{color:'--s4',dx:-8,dy:18});
       P.punto(F2[0],F2[1],{color:'--s4',r:5}); P.texto(F2[0],F2[1],'F2',{color:'--s4',dx:2,dy:18});
-      P.punto(Px,Py,{color:'--s8',r:5});
+      P.manija(Px,Py,(x,y)=>A1.fijar(((Math.atan2(y/bC1,x/aC1)+2*Math.PI)%(2*Math.PI))/(Math.PI/4)),{color:'--s8'});
       const d1=Math.hypot(Px-F1[0],Py-F1[1]), d2=Math.hypot(Px-F2[0],Py-F2[1]);
       leerC1.set([
         ['d(P, F1)', d1.toFixed(2)],
@@ -53,6 +53,7 @@ registerModule({
       ]);
     },{duracion:8});
 
+    pistaArrastre(c1,'Arrastra P por la elipse: las dos distancias cambian, pero su suma no.');
     leyenda(c1,[['--s7','la elipse'],['--s4','focos F1, F2'],['--s1','d(P, F1)'],['--s2','d(P, F2)'],['--s8','P, el punto que traza la curva']]);
 
     c1.append(el('p',{class:'note'},'El contador de arriba lo confirma en cada instante: aunque $d(P,F_1)$ y $d(P,F_2)$ cambian por separado a medida que $P$ recorre la curva, su suma no se mueve.'));
@@ -77,7 +78,11 @@ registerModule({
       P.parametrica(s=>[0,sy*s],0,1,{color:colY,grosor:3});
       P.texto(sx/2,0,orC2==='h'?'a':'b',{color:colX,dy:16});
       P.texto(0,sy/2,orC2==='h'?'b':'a',{color:colY,dx:9});
+      /* cada manija mueve el semieje que está sobre su eje */
+      P.manija(sx,0,(x)=>{ const v=aPaso(Math.abs(x),.1); (orC2==='h'?sA2:sB2).fijar(v); },{color:colX,id:'x'});
+      P.manija(0,sy,(x,y)=>{ const v=aPaso(Math.abs(y),.1); (orC2==='h'?sB2:sA2).fijar(v); },{color:colY,id:'y'});
     });
+    pistaArrastre(c2,'Arrastra los extremos de los semiejes.');
     const leerC2=lectura(c2);
     const formulaC2=el('div',{class:'formula'});
     function actualizarC2(){
@@ -92,8 +97,8 @@ registerModule({
     }
     btnGroup(c2,[{label:'Eje mayor horizontal',value:'h'},{label:'Eje mayor vertical',value:'v'}],
       v=>{ orC2=v; actualizarC2(); });
-    controlValor(c2,{label:'a',min:3,max:5,paso:0.1,valor:aC2,unidad:'',onChange:v=>{aC2=v;actualizarC2();}});
-    controlValor(c2,{label:'b',min:1,max:3,paso:0.1,valor:bC2,unidad:'',onChange:v=>{bC2=v;actualizarC2();}});
+    const sA2=controlValor(c2,{label:'a',min:3,max:5,paso:0.1,valor:aC2,unidad:'',onChange:v=>{aC2=v;actualizarC2();}});
+    const sB2=controlValor(c2,{label:'b',min:1,max:3,paso:0.1,valor:bC2,unidad:'',onChange:v=>{bC2=v;actualizarC2();}});
     leyenda(c2,[['--s7','la elipse'],['--s1','a, semieje mayor'],['--s2','b, semieje menor']]);
     actualizarC2();
 
@@ -117,8 +122,10 @@ registerModule({
       P.parametrica(a=>[aC3*Math.cos(a),bC3*Math.sin(a)],0,2*Math.PI,{color:'--grid',grosor:1.6,guiones:true});
       P.parametrica(a=>[hC3+aC3*Math.cos(a),kC3+bC3*Math.sin(a)],0,2*Math.PI,{color:'--s7',grosor:2.4});
       P.parametrica(s=>[hC3*s,kC3*s],0,1,{color:'--muted',grosor:1.4,guiones:true});
-      P.punto(hC3,kC3,{color:'--s4',r:4}); P.texto(hC3,kC3,'(h, k)',{color:'--s4',dx:8,dy:-8});
+      P.manija(hC3,kC3,(x,y)=>{ sH3.fijar(Math.round(x)); sK3.fijar(Math.round(y)); },{color:'--s4'});
+      P.texto(hC3,kC3,'(h, k)',{color:'--s4',dx:10,dy:-10});
     });
+    pistaArrastre(c3,'Arrastra el centro (h, k): la elipse se traslada sin deformarse.');
     const leerC3=lectura(c3);
     const ecC3=el('div',{class:'formula'});
     function actualizarC3(){
@@ -128,8 +135,8 @@ registerModule({
       renderMath(ecC3);
       leerC3.set([['h',hC3.toFixed(0)],['k',kC3.toFixed(0)],['centro','('+hC3.toFixed(0)+', '+kC3.toFixed(0)+')']]);
     }
-    controlValor(c3,{label:'h',min:-4,max:4,paso:1,valor:hC3,unidad:'',onChange:v=>{hC3=v;actualizarC3();}});
-    controlValor(c3,{label:'k',min:-3,max:3,paso:1,valor:kC3,unidad:'',onChange:v=>{kC3=v;actualizarC3();}});
+    const sH3=controlValor(c3,{label:'h',min:-4,max:4,paso:1,valor:hC3,unidad:'',onChange:v=>{hC3=v;actualizarC3();}});
+    const sK3=controlValor(c3,{label:'k',min:-3,max:3,paso:1,valor:kC3,unidad:'',onChange:v=>{kC3=v;actualizarC3();}});
     leyenda(c3,[['--grid','elipse con centro en el origen'],['--s7','la misma elipse trasladada'],['--s4','el nuevo centro (h, k)']]);
     actualizarC3();
 
@@ -181,18 +188,17 @@ registerModule({
       const bC5=aC5*Math.sqrt(1-eC5*eC5), cC5=eC5*aC5;
       P.ejes();
       P.parametrica(a=>[aC5*Math.cos(a),bC5*Math.sin(a)],0,2*Math.PI,{color:'--s7',grosor:2.4});
-      if(cC5>0.05){
-        P.punto(-cC5,0,{color:'--s4',r:5});
-        P.punto(cC5,0,{color:'--s4',r:5});
-      }
+      P.punto(-cC5,0,{color:'--s4',r:5});
+      P.manija(cC5,0,(x)=>sE5.fijar(aPaso(Math.min(0.95,Math.abs(x)/aC5),.01)),{color:'--s4'});
     });
+    pistaArrastre(c5,'Arrastra un foco: más cerca del centro, más redonda; más cerca del vértice, más achatada.');
     const leerC5=lectura(c5);
     function actualizarC5(){
       P5.redibujar();
       const bC5=aC5*Math.sqrt(1-eC5*eC5), cC5=eC5*aC5;
       leerC5.set([['e',eC5.toFixed(2)],['a',aC5.toFixed(1)],['b',bC5.toFixed(2)],['c',cC5.toFixed(2)]]);
     }
-    controlValor(c5,{label:'e',min:0,max:0.95,paso:0.01,valor:eC5,unidad:'',onChange:v=>{eC5=v;actualizarC5();}});
+    const sE5=controlValor(c5,{label:'e',min:0,max:0.95,paso:0.01,valor:eC5,unidad:'',onChange:v=>{eC5=v;actualizarC5();}});
     leyenda(c5,[['--s7','la elipse'],['--s4','focos']]);
     actualizarC5();
 
@@ -241,11 +247,19 @@ registerModule({
       P.parametrica(a=>[aC6*Math.cos(a),bC6*Math.sin(a)],0,2*Math.PI,{color:'--s7',grosor:2.2});
       P.parametrica(s=>[Qx+(s*2-1)*L*co,Qy+(s*2-1)*L*si],0,1,{color:'--s6',grosor:2.4});
       interseccionesC6(phiC6,dC6).pts.forEach(([x,y])=>P.punto(x,y,{color:'--s8',r:6}));
+      /* una manija traslada la recta (pie de la perpendicular desde el
+         centro) y la otra, 3 unidades más allá, la hace girar */
+      P.manija(Qx,Qy,(x,y)=>sD6.fijar(aPaso(x*si-y*co,.1)),{color:'--s6',id:'pie'});
+      P.manija(Qx+3*co,Qy+3*si,(x,y)=>{
+        let g=Math.atan2(y-Qy,x-Qx)*180/Math.PI; g=((g%180)+180)%180;
+        sPhi6.fijar(Math.round(g));
+      },{color:'--s6',id:'giro'});
     });
+    pistaArrastre(c6,'Arrastra la recta: un punto la traslada y el otro la hace girar.');
 
-    controlValor(c6,{label:'φ',min:0,max:180,paso:1,valor:phiC6,unidad:'°',
+    const sPhi6=controlValor(c6,{label:'φ',min:0,max:180,paso:1,valor:phiC6,unidad:'°',
       onChange:v=>{ phiC6=v; actualizarC6(); }});
-    controlValor(c6,{label:'d',min:-7,max:7,paso:0.1,valor:dC6,unidad:'',
+    const sD6=controlValor(c6,{label:'d',min:-7,max:7,paso:0.1,valor:dC6,unidad:'',
       onChange:v=>{ dC6=v; actualizarC6(); }});
 
     leyenda(c6,[['--s7','la elipse'],['--s6','la recta'],['--s8','puntos de corte']]);
@@ -291,7 +305,7 @@ registerModule({
     const cajaC7=el('div',{class:'plot'}); c7.append(cajaC7);
     const P7=Plano(cajaC7,{xMin:-7.5,xMax:7.5,yMin:-4.6,yMax:4.6,alto:340,iso:true});
     const leerC7=lectura(c7);
-    P7.animar((P,t)=>{
+    const A7=P7.animar((P,t)=>{
       const th=t*Math.PI/4;
       const x0=aC7*Math.cos(th), y0=bC7*Math.sin(th);
       /* dirección tangente a la elipse en (x0,y0): (a²y0, −b²x0), verificada aparte */
@@ -304,7 +318,7 @@ registerModule({
       P.parametrica(s=>[F2C7[0]+(x0-F2C7[0])*s,F2C7[1]+(y0-F2C7[1])*s],0,1,{color:'--s2',grosor:2.2});
       P.punto(F1C7[0],F1C7[1],{color:'--s4',r:5}); P.texto(F1C7[0],F1C7[1],'F1',{color:'--s4',dx:-8,dy:18});
       P.punto(F2C7[0],F2C7[1],{color:'--s4',r:5}); P.texto(F2C7[0],F2C7[1],'F2',{color:'--s4',dx:2,dy:18});
-      P.punto(x0,y0,{color:'--s8',r:5});
+      P.manija(x0,y0,(x,y)=>A7.fijar(((Math.atan2(y/bC7,x/aC7)+2*Math.PI)%(2*Math.PI))/(Math.PI/4)),{color:'--s8'});
       const v1=[F1C7[0]-x0,F1C7[1]-y0], v2=[F2C7[0]-x0,F2C7[1]-y0];
       const m1=Math.hypot(v1[0],v1[1])||1, m2=Math.hypot(v2[0],v2[1])||1;
       const cosA1=Math.min(1,Math.abs(v1[0]*Tx+v1[1]*Ty)/m1);
@@ -316,6 +330,7 @@ registerModule({
       ]);
     },{duracion:8});
 
+    pistaArrastre(c7,'Arrastra el punto de rebote por la elipse: los dos ángulos siguen siendo iguales.');
     leyenda(c7,[['--s7','la elipse'],['--s4','focos'],['--s1','segmento a F1'],['--s2','segmento a F2'],['--s6','la tangente en P'],['--s8','P']]);
 
     c7.append(el('p',{class:'note'},'Los dos ángulos del contador —el que forma la tangente con el segmento a $F_1$ y el que forma con el segmento a $F_2$— coinciden en todo momento, sin importar dónde esté $P$: esa igualdad es la propiedad de reflexión.'));

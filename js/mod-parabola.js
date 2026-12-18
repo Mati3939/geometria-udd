@@ -46,7 +46,7 @@ registerModule({
     const cajaP1=el('div',{class:'plot'}); c1.append(cajaP1);
     const P1=Plano(cajaP1,{xMin:-4,xMax:4,yMin:-2.4,yMax:3.2,alto:360,iso:true});
     const leerC1=lectura(c1);
-    P1.animar((P,t)=>{
+    const A1=P1.animar((P,t)=>{
       const u=(t/8)%1, tri=1-Math.abs(1-2*u);
       const x=-3.2+6.4*tri;
       const y=x*x/(4*pC1);
@@ -63,7 +63,8 @@ registerModule({
       P.texto(0,0,'V',{color:'--s7',dx:-16,dy:14});
       P.parametrica(s=>[x*(1-s),y+(pC1-y)*s],0,1,{color:'--s2',grosor:1.8});
       P.parametrica(s=>[x,y+(-pC1-y)*s],0,1,{color:'--s6',grosor:1.8});
-      P.punto(x,y,{color:'--s8',r:5});
+      /* el punto solo puede vivir sobre la curva: se toma la x del puntero */
+      P.manija(x,y,(mx)=>A1.fijar(4*(Math.max(-3.2,Math.min(3.2,mx))+3.2)/6.4),{color:'--s8'});
       leerC1.set([
         ['P','('+x.toFixed(2)+', '+y.toFixed(2)+')'],
         ['d(P, foco)',dFoco.toFixed(3)],
@@ -71,6 +72,7 @@ registerModule({
       ]);
     },{duracion:8});
 
+    pistaArrastre(c1,'Arrastra P por la curva: su distancia al foco y a la directriz siempre coinciden.');
     leyenda(c1,[['--s7','vértice'],['--s2','foco y distancia al foco'],['--s6','directriz y distancia a ella'],['--s8','P sobre la curva']]);
 
     c1.append(el('p',{class:'note'},'Los dos números de la lectura coinciden en todo momento, sin importar dónde esté $P$ sobre la curva: esa igualdad no es una propiedad más de la parábola, es su definición.'));
@@ -97,12 +99,13 @@ registerModule({
       P.punto(-2*p,p,{color:'--s4',r:4});
       P.punto(2*p,p,{color:'--s4',r:4});
       P.texto(-2*p,p,'lado recto',{color:'--s4',dx:6,dy:p>=0?-10:16});
-      P.punto(0,p,{color:'--s2',r:5});
-      P.texto(0,p,'foco',{color:'--s2',dx:8,dy:p>=0?14:-16});
+      P.manija(0,p,(x,y)=>sP2.fijar(aPaso(y,.1)),{color:'--s2'});
+      P.texto(0,p,'foco',{color:'--s2',dx:10,dy:p>=0?16:-18});
       P.punto(0,0,{color:'--s7',r:4});
       P.texto(0,0,'V',{color:'--s7',dx:-16,dy:14});
     }
     P2.dibujar(pintarC2);
+    pistaArrastre(c2,'Arrastra el foco hacia arriba o hacia abajo: la directriz se mueve en espejo y la parábola se abre o se cierra.');
     const leerC2=lectura(c2);
     function actualizarC2(){
       P2.redibujar();
@@ -116,7 +119,7 @@ registerModule({
         ['abre hacia',p>=0?'arriba':'abajo']
       ]);
     }
-    controlValor(c2,{label:'p',min:-3,max:3,paso:0.1,valor:pG2,unidad:'',
+    const sP2=controlValor(c2,{label:'p',min:-3,max:3,paso:0.1,valor:pG2,unidad:'',
       onChange:v=>{ pG2=v; actualizarC2(); }});
     actualizarC2();
 
@@ -141,18 +144,19 @@ registerModule({
       if(orientC3==='v'){
         parabolaV(P,hC3,kC3,p,{color:'--s1',grosor:2.4});
         directrizV(P,kC3,p,{color:'--s6',grosor:1.8,guiones:true});
-        P.punto(hC3,kC3+p,{color:'--s2',r:5});
-        P.texto(hC3,kC3+p,'foco',{color:'--s2',dx:8,dy:-8});
+        P.manija(hC3,kC3+p,(x,y)=>sP3.fijar(aPaso(y-kC3,.1)),{color:'--s2'});
+        P.texto(hC3,kC3+p,'foco',{color:'--s2',dx:10,dy:-10});
       } else {
         parabolaH(P,hC3,kC3,p,{color:'--s1',grosor:2.4});
         directrizH(P,hC3,p,{color:'--s6',grosor:1.8,guiones:true});
-        P.punto(hC3+p,kC3,{color:'--s2',r:5});
-        P.texto(hC3+p,kC3,'foco',{color:'--s2',dx:8,dy:-8});
+        P.manija(hC3+p,kC3,(x)=>sP3.fijar(aPaso(x-hC3,.1)),{color:'--s2'});
+        P.texto(hC3+p,kC3,'foco',{color:'--s2',dx:10,dy:-10});
       }
       P.punto(hC3,kC3,{color:'--s7',r:4});
       P.texto(hC3,kC3,'V',{color:'--s7',dx:-16,dy:14});
     }
     P3.dibujar(pintarC3);
+    pistaArrastre(c3,'Arrastra el foco a lo largo del eje, también al otro lado del vértice.');
     const leerC3=lectura(c3);
     function actualizarC3(){
       P3.redibujar();
@@ -175,7 +179,7 @@ registerModule({
     }
     btnGroup(c3,[{label:'Eje vertical',value:'v'},{label:'Eje horizontal',value:'h'}],
       v=>{ orientC3=v; actualizarC3(); });
-    controlValor(c3,{label:'p',min:-3,max:3,paso:0.1,valor:pG3,unidad:'',
+    const sP3=controlValor(c3,{label:'p',min:-3,max:3,paso:0.1,valor:pG3,unidad:'',
       onChange:v=>{ pG3=v; actualizarC3(); }});
     actualizarC3();
 
@@ -216,7 +220,7 @@ registerModule({
     const cajaP5=el('div',{class:'plot'}); c5.append(cajaP5);
     const P5=Plano(cajaP5,{xMin:-3.2,xMax:3.2,yMin:-0.6,yMax:3.6,alto:360,iso:true});
     const leerC5=lectura(c5);
-    P5.animar((P,t)=>{
+    const A5=P5.animar((P,t)=>{
       const u=(t/7)%1, tri=1-Math.abs(1-2*u);
       const x0=-2.7+5.4*tri;
       const y0=x0*x0/(4*pC5);
@@ -234,7 +238,7 @@ registerModule({
       P.texto(0,pC5,'foco',{color:'--s2',dx:8,dy:-8});
       P.parametrica(s=>[x0,w.yMax-(w.yMax-y0)*s],0,1,{color:'--s6',grosor:2});
       P.parametrica(s=>[x0+(0-x0)*s,y0+(pC5-y0)*s],0,1,{color:'--s2',grosor:2});
-      P.punto(x0,y0,{color:'--s8',r:5});
+      P.manija(x0,y0,(mx)=>A5.fijar(3.5*(Math.max(-2.7,Math.min(2.7,mx))+2.7)/5.4),{color:'--s8'});
       leerC5.set([
         ['x',x0.toFixed(2)],
         ['ángulo de entrada',angIn.toFixed(1)+'°'],
@@ -242,6 +246,7 @@ registerModule({
       ]);
     },{duracion:7});
 
+    pistaArrastre(c5,'Arrastra el punto donde rebota el rayo: siempre sale hacia el foco.');
     leyenda(c5,[['--s6','rayo entrante (paralelo al eje)'],['--s2','foco y rayo reflejado'],['--s8','punto de incidencia']]);
 
     c5.append(el('p',{class:'note'},'Los dos ángulos de la lectura —el que forma el rayo entrante con la curva y el que forma el rayo reflejado— coinciden siempre: es la ley de reflexión aplicada en cada punto de la parábola, y por eso todos los rayos paralelos terminan juntándose en el foco, sin importar en qué punto de la curva entren.'));

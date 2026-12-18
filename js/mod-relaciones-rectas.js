@@ -75,10 +75,11 @@ registerModule({
       const mv=[O[0]+vG1[0]*0.5+1.1*perp[0]/magPerp, O[1]+vG1[1]*0.5+1.1*perp[1]/magPerp];
       P.texto(mv[0],mv[1],'v = ('+num(vG1[0])+', '+num(vG1[1])+')',{color:'--s4',dx:-48,dy:4});
       P.texto(O[0]+nG1[0]*0.85,O[1]+nG1[1]*0.85,'n = ('+num(nG1[0])+', '+num(nG1[1])+')',{color:'--s6',dx:6,dy:-6});
-      P.punto(O[0],O[1],{color:'--s7',r:4});
+      P.manija(O[0],O[1],(x,y)=>sO1.fijar(aPaso(((x-P0G1[0])*vG1[0]+(y-P0G1[1])*vG1[1])/(vG1[0]*vG1[0]+vG1[1]*vG1[1]),.05)),{color:'--s7'});
       P.texto(O[0],O[1],'O',{color:'--s7',dx:-18,dy:-10});
     }
     P1.dibujar(pintarC1);
+    pistaArrastre(c1,'Arrastra O por la recta: v y n se trasladan con él y siguen perpendiculares.');
     const leerC1=lectura(c1);
     function actualizarC1(){
       P1.redibujar();
@@ -89,7 +90,7 @@ registerModule({
         ['v · n', dot.toFixed(2)]
       ]);
     }
-    controlValor(c1,{label:'O en la recta',min:-1,max:1,paso:0.05,valor:sG1,unidad:'',
+    const sO1=controlValor(c1,{label:'O en la recta',min:-1,max:1,paso:0.05,valor:sG1,unidad:'',
       onChange:v=>{ sG1=v; actualizarC1(); }});
     actualizarC1();
 
@@ -109,12 +110,14 @@ registerModule({
     const P0G2=[3,-2], vG2=[3,1];   /* recta r */
     const centroC2=[6,-1], R2=3.5;  /* centro sobre la recta: (6,-1) = P0+1·v */
     let qG2=0.5;
+    let pLibre=null;   /* P arrastrado a mano; mientras se reproduce vuelve al círculo */
     const leerC2=lectura(c2);
     const cajaP2=el('div',{class:'plot'}); c2.append(cajaP2);
     const P2=Plano(cajaP2,{xMin:-1,xMax:13,yMin:-6,yMax:4,alto:380,iso:true});
-    P2.animar((P,t)=>{
+    const A2=P2.animar((P,t)=>{
+      if(P._anim&&P._anim.corriendo) pLibre=null;
       const th=2*Math.PI*t/10;
-      const Px=centroC2[0]+R2*Math.cos(th), Py=centroC2[1]+R2*Math.sin(th);
+      const Px=pLibre?pLibre[0]:centroC2[0]+R2*Math.cos(th), Py=pLibre?pLibre[1]:centroC2[1]+R2*Math.sin(th);
       const tStar=((Px-P0G2[0])*vG2[0]+(Py-P0G2[1])*vG2[1])/(vG2[0]*vG2[0]+vG2[1]*vG2[1]);
       const Fx=P0G2[0]+vG2[0]*tStar, Fy=P0G2[1]+vG2[1]*tStar;
       const dPerp=Math.hypot(Px-Fx,Py-Fy);
@@ -125,15 +128,16 @@ registerModule({
       P.parametrica(s=>[Px+(Qx-Px)*s,Py+(Qy-Py)*s],0,1,{color:'--s6',grosor:2,guiones:true});
       P.parametrica(s=>[Px+(Fx-Px)*s,Py+(Fy-Py)*s],0,1,{color:'--s2',grosor:3});
       P.punto(Fx,Fy,{color:'--s2',r:4,etiqueta:'pie'});
-      P.punto(Qx,Qy,{color:'--s6',r:4,etiqueta:'Q'});
-      P.punto(Px,Py,{color:'--s7',r:5,etiqueta:'P'});
+      P.manija(Qx,Qy,(x,y)=>sQ2.fijar(aPaso(((x-P0G2[0])*vG2[0]+(y-P0G2[1])*vG2[1])/(vG2[0]*vG2[0]+vG2[1]*vG2[1]),.1)),{color:'--s6',etiqueta:'Q',id:'Q'});
+      P.manija(Px,Py,(x,y)=>{ pLibre=[aPaso(x,.1),aPaso(y,.1)]; },{color:'--s7',etiqueta:'P',id:'P'});
       const igual=Math.abs(dQ-dPerp)<0.03;
       leerC2.set([
         ['d(P, recta)', dPerp.toFixed(2)],
         ['d(P, Q)', dQ.toFixed(2)+(igual?' (= pie)':'')]
       ]);
     },{duracion:10});
-    controlValor(c2,{label:'Q sobre la recta',min:-1,max:3,paso:0.1,valor:qG2,unidad:'',
+    pistaArrastre(c2,'Arrastra P a cualquier lugar y Q por la recta: ningún Q queda más cerca que el pie de la perpendicular.');
+    const sQ2=controlValor(c2,{label:'Q sobre la recta',min:-1,max:3,paso:0.1,valor:qG2,unidad:'',
       onChange:v=>{ qG2=v; }});
 
     c2.append(el('p',{class:'note'},'Cuando $Q$ coincide con el pie de la perpendicular, el segmento verde y el segmento naranjo miden lo mismo; en cualquier otra posición, el segmento naranjo es más largo. Ese es el motivo por el que la distancia de un punto a una recta se mide siempre en perpendicular.'));
@@ -211,6 +215,11 @@ registerModule({
       const dir2=ang1+diff;
       P.vector(0,0,1.3*Math.cos(ang1),1.3*Math.sin(ang1),{color:'--s1',grosor:2,etiqueta:'d1'});
       P.vector(0,0,1.3*Math.cos(dir2),1.3*Math.sin(dir2),{color:'--s6',grosor:2,etiqueta:'d2'});
+      /* arrastrar un punto de cada recta fija su pendiente y/x */
+      const pend=(x,y)=>aPaso(Math.max(-4,Math.min(4,Math.abs(x)<1e-3?4*Math.sign(y||1):y/x)),.1);
+      const r1=2.4/Math.hypot(1,m1G4), r2=2.4/Math.hypot(1,m2G4);
+      P.manija(r1,r1*m1G4,(x,y)=>sM1.fijar(pend(x,y)),{color:'--s1',id:'r1'});
+      P.manija(r2,r2*m2G4,(x,y)=>sM2.fijar(pend(x,y)),{color:'--s6',id:'r2'});
       if(perpendicular){
         const u1=[Math.cos(ang1),Math.sin(ang1)], u2=[Math.cos(dir2),Math.sin(dir2)];
         marcaRecta(P,[0,0],u1,u2,0.28,{color:'--s4',grosor:2.2});
@@ -220,6 +229,7 @@ registerModule({
       P.punto(0,0,{color:'--muted',r:3});
     }
     P4.dibujar(pintarC4);
+    pistaArrastre(c4,'Arrastra el punto de cada recta para girarla.');
     function actualizarC4(){
       P4.redibujar();
       const ang1=Math.atan2(m1G4,1), ang2=Math.atan2(m2G4,1);
@@ -241,9 +251,9 @@ registerModule({
         ['θ (fórmula)', angFormula]
       ]);
     }
-    controlValor(c4,{label:'m1',min:-4,max:4,paso:0.1,valor:m1G4,unidad:'',
+    const sM1=controlValor(c4,{label:'m1',min:-4,max:4,paso:0.1,valor:m1G4,unidad:'',
       onChange:v=>{ m1G4=v; actualizarC4(); }});
-    controlValor(c4,{label:'m2',min:-4,max:4,paso:0.1,valor:m2G4,unidad:'',
+    const sM2=controlValor(c4,{label:'m2',min:-4,max:4,paso:0.1,valor:m2G4,unidad:'',
       onChange:v=>{ m2G4=v; actualizarC4(); }});
     actualizarC4();
 

@@ -47,7 +47,7 @@ registerModule({
     const cajaP1=el('div',{class:'plot'}); c1.append(cajaP1);
     const P1=Plano(cajaP1,{xMin:-5,xMax:5,yMin:-3.2,yMax:3.2,alto:360,iso:true});
     const leerC1=lectura(c1);
-    P1.animar((P,t)=>{
+    const A1=P1.animar((P,t)=>{
       const D=10, fase=(t%D)/D*2;               /* 0..1 rama derecha, 1..2 rama izquierda */
       const rama = fase<1 ? 1 : -1;
       const loc = fase<1 ? fase : fase-1;
@@ -60,7 +60,14 @@ registerModule({
       P.punto(F2a[0],F2a[1],{color:'--s6',r:4,etiqueta:'F2'});
       P.parametrica(s=>[F1a[0]+(x-F1a[0])*s, F1a[1]+(y-F1a[1])*s],0,1,{color:'--s2',grosor:2});
       P.parametrica(s=>[F2a[0]+(x-F2a[0])*s, F2a[1]+(y-F2a[1])*s],0,1,{color:'--s4',grosor:2});
-      P.punto(x,y,{color:'--s7',r:5});
+      /* inversa de la parametrización: de la posición del puntero al
+         instante del ciclo que pone a P en esa rama y a esa altura */
+      P.manija(x,y,(mx,my)=>{
+        const ram=mx>=0?1:-1;
+        const uu=Math.max(-1.29,Math.min(1.29,Math.asinh(my/b1)));
+        const lc=Math.asin(uu/1.3)/Math.PI+0.5;
+        A1.fijar(((ram>0?lc:1+lc)/2)*10);
+      },{color:'--s7'});
       const d1=Math.hypot(x-F1a[0],y-F1a[1]), d2=Math.hypot(x-F2a[0],y-F2a[1]);
       leerC1.set([
         ['d1 = d(P,F1)', d1.toFixed(2)],
@@ -69,6 +76,7 @@ registerModule({
       ]);
     },{duracion:10});
 
+    pistaArrastre(c1,'Arrastra P por cualquiera de las dos ramas: la diferencia de distancias no cambia.');
     leyenda(c1,[['--s1','hipérbola'],['--s6','focos'],['--s2','d1'],['--s4','d2'],['--s7','punto P']]);
 
     c1.append(el('p',{class:'note'},'La lectura marca $4{,}00$ en todo momento, en las dos ramas: cerca de un vértice esa diferencia ya se nota a simple vista, y lejos de los focos los dos segmentos casi se emparejan en dirección, pero su diferencia de largo se mantiene.'));
@@ -98,7 +106,7 @@ registerModule({
         ramaV(P,h,k,a2,b2,-1,1.3,{color:'--s1',grosor:2.2});
         V1=[h,k-a2]; V2=[h,k+a2]; F1=[h,k-c2f]; F2=[h,k+c2f];
       }
-      P.punto(h,k,{color:'--s4',r:4}); P.texto(h,k,'C',{color:'--s4',dx:8,dy:-8});
+      P.manija(h,k,(x)=>sH2.fijar(aPaso(x,.1)),{color:'--s4'}); P.texto(h,k,'C',{color:'--s4',dx:10,dy:-10});
       P.punto(V1[0],V1[1],{color:'--s2',r:4}); P.punto(V2[0],V2[1],{color:'--s2',r:4});
       P.punto(F1[0],F1[1],{color:'--s6',r:4}); P.punto(F2[0],F2[1],{color:'--s6',r:4});
       P.texto(V1[0],V1[1],'V1',{color:'--s2',dx:-20,dy:14});
@@ -109,6 +117,7 @@ registerModule({
     }
     let ultimaC2=null;
     P2.dibujar(P=>{ ultimaC2=pintarC2(P); });
+    pistaArrastre(c2,'Arrastra el centro C hacia los lados: vértices y focos lo acompañan.');
     const leerC2=lectura(c2);
     function actualizarC2(){
       P2.redibujar();
@@ -124,7 +133,7 @@ registerModule({
     }
     btnGroup(c2,[{label:'Eje transverso horizontal',value:'h'},{label:'Eje transverso vertical',value:'v'}],
       v=>{ orient2=v; actualizarC2(); });
-    controlValor(c2,{label:'h (centro en x)',min:-2,max:2,paso:0.1,valor:hG2,unidad:'',
+    const sH2=controlValor(c2,{label:'h (centro en x)',min:-2,max:2,paso:0.1,valor:hG2,unidad:'',
       onChange:v=>{ hG2=v; actualizarC2(); }});
     actualizarC2();
 
@@ -189,8 +198,10 @@ registerModule({
       ramaH(P,0,0,a,b,-1,1.5,{color:'--s1',grosor:2.4});
       P.punto(a,0,{color:'--s1',r:4}); P.punto(-a,0,{color:'--s1',r:4});
       P.texto(a*0.7,b*0.85,'pendiente b/a',{color:'--s6',tam:11,dx:6});
+      P.manija(a,b,(x,y)=>{ sA4.fijar(aPaso(Math.abs(x),.1)); sB4.fijar(aPaso(Math.abs(y),.1)); },{color:'--s4'});
     }
     P4.dibujar(pintarC4);
+    pistaArrastre(c4,'Arrastra la esquina del rectángulo: las asíntotas son sus diagonales.');
     const leerC4=lectura(c4);
     function actualizarC4(){
       P4.redibujar();
@@ -200,9 +211,9 @@ registerModule({
         ['pendiente', (b/a).toFixed(3)]
       ]);
     }
-    controlValor(c4,{label:'a',min:0.5,max:3,paso:0.1,valor:aG4,unidad:'',
+    const sA4=controlValor(c4,{label:'a',min:0.5,max:3,paso:0.1,valor:aG4,unidad:'',
       onChange:v=>{ aG4=v; actualizarC4(); }});
-    controlValor(c4,{label:'b',min:0.5,max:3,paso:0.1,valor:bG4,unidad:'',
+    const sB4=controlValor(c4,{label:'b',min:0.5,max:3,paso:0.1,valor:bG4,unidad:'',
       onChange:v=>{ bG4=v; actualizarC4(); }});
     actualizarC4();
 
@@ -232,7 +243,7 @@ registerModule({
       ramaH(P,0,0,a,b,1,1.4,{color:'--s1',grosor:2.2});
       ramaH(P,0,0,a,b,-1,1.4,{color:'--s1',grosor:2.2});
       P.punto(-c,0,{color:'--s6',r:4}); P.texto(-c,0,'F1',{color:'--s6',dx:-16,dy:-10});
-      P.punto(c,0,{color:'--s6',r:4}); P.texto(c,0,'F2',{color:'--s6',dx:6,dy:-10});
+      P.manija(c,0,(x)=>sE5.fijar(aPaso(Math.max(1.05,Math.min(2,Math.abs(x)/a)),.05)),{color:'--s6'}); P.texto(c,0,'F2',{color:'--s6',dx:8,dy:-12});
       const yr=b*b/a;
       P.parametrica(s=>[c,-yr+2*yr*s],0,1,{color:'--s2',grosor:2.6});
       P.texto(c,yr,'L',{color:'--s2',dx:6,dy:-4});
@@ -240,6 +251,7 @@ registerModule({
     }
     let ultimaC5=null;
     P5.dibujar(P=>{ ultimaC5=pintarC5(P); });
+    pistaArrastre(c5,'Arrastra el foco F2: mientras más lejos del vértice, mayor la excentricidad y más abiertas las ramas.');
     const leerC5=lectura(c5);
     function actualizarC5(){
       P5.redibujar();
@@ -249,7 +261,7 @@ registerModule({
         ['b', b.toFixed(2)], ['lado recto', L.toFixed(2)]
       ]);
     }
-    controlValor(c5,{label:'e',min:1.05,max:2,paso:0.05,valor:eG5,unidad:'',
+    const sE5=controlValor(c5,{label:'e',min:1.05,max:2,paso:0.05,valor:eG5,unidad:'',
       onChange:v=>{ eG5=v; actualizarC5(); }});
     actualizarC5();
 

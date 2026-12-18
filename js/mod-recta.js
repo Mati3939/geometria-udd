@@ -59,6 +59,9 @@ registerModule({
     }
 
     const P0G=[2,1], vG=[3,-1];   /* el dron: P0(2,1), v=(3,-1) por minuto */
+    /* parámetro t del punto de la recta más cercano a (x,y): sirve para
+       arrastrar un punto que solo puede moverse sobre la recta */
+    const tSobreRecta=(x,y)=>((x-P0G[0])*vG[0]+(y-P0G[1])*vG[1])/(vG[0]*vG[0]+vG[1]*vG[1]);
 
     /* ---------- Tarjeta 1: la ecuación vectorial, con t como el tiempo ---------- */
     const c1=el('div',{class:'card'});
@@ -68,7 +71,7 @@ registerModule({
     const cajaP1=el('div',{class:'plot'}); c1.append(cajaP1);
     const P1=Plano(cajaP1,{xMin:-9,xMax:13,yMin:-4,yMax:6,alto:340,iso:true});
     const leerC1=lectura(c1);
-    P1.animar((P,t)=>{
+    const A1=P1.animar((P,t)=>{
       const tm=t-3;   /* t recorre −3..3: el dron existía antes de t=0 también */
       const x=P0G[0]+vG[0]*tm, y=P0G[1]+vG[1]*tm;
       P.ejes();
@@ -76,13 +79,14 @@ registerModule({
       dibujarDirector(P,P0G,vG);
       P.parametrica(s=>[P0G[0]+vG[0]*tm*s, P0G[1]+vG[1]*tm*s],0,1,{color:'--s7',grosor:1.6,guiones:true});
       P.punto(P0G[0],P0G[1],{color:'--s4',r:4});
-      P.punto(x,y,{color:'--s7',r:5});
+      P.manija(x,y,(mx,my)=>A1.fijar(Math.max(0,Math.min(5.999,tSobreRecta(mx,my)+3))),{color:'--s7'});
       leerC1.set([
         ['t (min)', tm.toFixed(2)],
         ['P(t)', '('+x.toFixed(2)+', '+y.toFixed(2)+')']
       ]);
     },{duracion:6});
 
+    pistaArrastre(c1,'Arrastra el dron P(t) a lo largo de la recta y mira cómo cambia t.');
     leyenda(c1,[['--s4','P0 y el director v'],['--s1','a (avance en x)'],['--s2','b (avance en y)'],['--s7','trayecto y P(t)']]);
 
     c1.append(el('p',{class:'note'},'Un valor negativo de $t$ no queda fuera de la recta: corresponde al lado opuesto de $P_0$, sobre la misma dirección. Por eso un punto y un vector director fijan la recta completa, no solo un rayo que parte de $P_0$.'));
@@ -105,9 +109,10 @@ registerModule({
       rectaCompleta(P,P0G,vG,{color:'--grid',grosor:1.6});
       dibujarDirector(P,P0G,vG);
       P.punto(P0G[0],P0G[1],{color:'--s4',r:4});
-      P.punto(x,y,{color:'--s7',r:5});
+      P.manija(x,y,(mx,my)=>sT2.fijar(aPaso(tSobreRecta(mx,my),.1)),{color:'--s7'});
     }
     P2.dibujar(pintarC2);
+    pistaArrastre(c2,'Arrastra el punto P(t): las tres ecuaciones de abajo se actualizan con él.');
     function actualizarC2(){
       P2.redibujar();
       const x=P0G[0]+vG[0]*tG2, y=P0G[1]+vG[1]*tG2;
@@ -116,7 +121,7 @@ registerModule({
       leerSim2.innerHTML='Simétrica: $\\dfrac{'+x.toFixed(2)+'-2}{3}=\\dfrac{'+y.toFixed(2)+'-1}{-1}='+tG2.toFixed(2)+'$';
       renderMath(leerVec2); renderMath(leerPar2); renderMath(leerSim2);
     }
-    controlValor(c2,{label:'t',min:-3,max:3,paso:0.1,valor:tG2,unidad:'',
+    const sT2=controlValor(c2,{label:'t',min:-3,max:3,paso:0.1,valor:tG2,unidad:'',
       onChange:v=>{ tG2=v; actualizarC2(); }});
 
     leyenda(c2,[['--s4','P0 y el director v'],['--s1','a (avance en x)'],['--s2','b (avance en y)'],['--s7','P(t)']]);
@@ -147,6 +152,7 @@ registerModule({
       if(Math.abs(lamG3)>0.15){
         P.vector(P0G[0],P0G[1],P0G[0]+lamG3*vG[0],P0G[1]+lamG3*vG[1],{color:'--s6',grosor:2.2,etiqueta:'λv'});
       }
+      P.manija(P0G[0]+lamG3*vG[0],P0G[1]+lamG3*vG[1],(mx,my)=>sLam3.fijar(aPaso(tSobreRecta(mx,my),.25)),{color:'--s6'});
       P.punto(P0G[0],P0G[1],{color:'--s4',r:4});
       P.punto(x,y,{color:'--s7',r:5});
       const tPrime = Math.abs(lamG3)>0.15 ? (tm/lamG3) : NaN;
@@ -157,7 +163,8 @@ registerModule({
         ['P(t)', '('+x.toFixed(2)+', '+y.toFixed(2)+')']
       ]);
     },{duracion:6});
-    controlValor(c3,{label:'λ',min:-3,max:3,paso:0.25,valor:lamG3,unidad:'',
+    pistaArrastre(c3,'Arrastra la punta de λv por la recta: cualquier múltiplo sirve como director, salvo el cero.');
+    const sLam3=controlValor(c3,{label:'λ',min:-3,max:3,paso:0.25,valor:lamG3,unidad:'',
       onChange:v=>{ lamG3=v; }});
 
     leyenda(c3,[['--s4','P0 y el director v'],['--s1','a (avance en x)'],['--s2','b (avance en y)'],['--s6','λv'],['--s7','P(t)']]);

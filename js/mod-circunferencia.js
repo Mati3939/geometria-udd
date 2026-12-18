@@ -25,14 +25,14 @@ registerModule({
     const cajaP1=el('div',{class:'plot'}); c1.append(cajaP1);
     const P1=Plano(cajaP1,{xMin:-2,xMax:6,yMin:-3,yMax:5,alto:340,iso:true});
     const leerC1=lectura(c1);
-    P1.animar((P,t)=>{
+    const A1=P1.animar((P,t)=>{
       const a=t*(2*Math.PI/6);
       const px=hC1+rC1*Math.cos(a), py=kC1+rC1*Math.sin(a);
       P.ejes();
       P.parametrica(ang=>[hC1+rC1*Math.cos(ang),kC1+rC1*Math.sin(ang)],0,2*Math.PI,{color:'--s1',grosor:2.4});
       P.parametrica(s=>[hC1+(px-hC1)*s,kC1+(py-kC1)*s],0,1,{color:'--s4',grosor:2.6});
       P.punto(hC1,kC1,{color:'--s2',r:4});
-      P.punto(px,py,{color:'--s7',r:5});
+      P.manija(px,py,(x,y)=>A1.fijar(((Math.atan2(y-kC1,x-hC1)+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*6),{color:'--s7'});
       P.texto(hC1,kC1,'C',{color:'--s2',dx:-16,dy:14});
       P.texto(hC1+(px-hC1)*0.5,kC1+(py-kC1)*0.5,'r',{color:'--s4',dx:8,dy:-6});
       const dist=Math.hypot(px-hC1,py-kC1);
@@ -44,6 +44,7 @@ registerModule({
       ]);
     },{duracion:6});
 
+    pistaArrastre(c1,'Arrastra P: no puede salirse de la circunferencia, porque su distancia a C siempre es r.');
     leyenda(c1,[['--s2','centro C'],['--s4','radio r'],['--s7','punto P que recorre la circunferencia'],['--s1','la circunferencia']]);
 
     c1.append(el('p',{class:'note'},'Aunque $P$ recorre toda la vuelta, la distancia de la tabla no cambia: es exactamente $r$ en cada instante. El punto también se puede escribir en función del ángulo $t$ que se ve arriba: $(x,y)=(h+r\\cos t,\\ k+r\\operatorname{sen} t)$.'));
@@ -69,8 +70,10 @@ registerModule({
       P.parametrica(a=>[2+rG2*Math.cos(a),1+rG2*Math.sin(a)],0,2*Math.PI,{color:'--s1',grosor:2.4});
       P.punto(2,1,{color:'--s2',r:4});
       P.texto(2,1,'C(2, 1)',{color:'--s2',dx:-14,dy:16});
+      P.manija(2+rG2*Math.cos(Math.PI/4),1+rG2*Math.sin(Math.PI/4),(x,y)=>sR2.fijar(aPaso(Math.hypot(x-2,y-1),.1)),{color:'--s1'});
     }
     P2.dibujar(pintarC2);
+    pistaArrastre(c2,'Arrastra el punto de la circunferencia para cambiar el radio: D y E no cambian, solo F.');
     const leerC2=lectura(c2);
     function actualizarC2(){
       P2.redibujar();
@@ -82,7 +85,7 @@ registerModule({
         ['F', F.toFixed(2)]
       ]);
     }
-    controlValor(c2,{label:'r',min:0.5,max:4,paso:0.1,valor:rG2,unidad:'',
+    const sR2=controlValor(c2,{label:'r',min:0.5,max:4,paso:0.1,valor:rG2,unidad:'',
       onChange:v=>{ rG2=v; actualizarC2(); }});
     actualizarC2();
 
@@ -109,9 +112,11 @@ registerModule({
       if(r2>1e-6){
         const r=Math.sqrt(r2);
         P.parametrica(a=>[2+r*Math.cos(a),1+r*Math.sin(a)],0,2*Math.PI,{color:'--s1',grosor:2.4});
+        P.manija(2+r*Math.cos(Math.PI/4),1+r*Math.sin(Math.PI/4),(x,y)=>sF3.fijar(aPaso(5-((x-2)**2+(y-1)**2),.5)),{color:'--s1'});
       }
     }
     P3.dibujar(pintarC3);
+    pistaArrastre(c3,'Arrastra el punto de la circunferencia hacia el centro y mira qué le pasa a F (más allá, usa el control).');
     const leerC3=lectura(c3);
     let reglaC3=null;
     const DG3=-4, EG3=-2;
@@ -134,7 +139,7 @@ registerModule({
         reglaC3.set('Con $F='+FG3.toFixed(2)+'$ se obtiene $r^2='+r2.toFixed(2)+'\\lt0$: no existe ninguna circunferencia real que cumpla esa ecuación.');
       }
     }
-    controlValor(c3,{label:'F',min:-4,max:9,paso:0.5,valor:FG3,unidad:'',
+    const sF3=controlValor(c3,{label:'F',min:-4,max:9,paso:0.5,valor:FG3,unidad:'',
       onChange:v=>{ FG3=v; actualizarC3(); }});
     reglaC3=textoVivo(c3);
     /* los tres mensajes posibles, medidos una sola vez para que la tarjeta no
@@ -190,11 +195,14 @@ registerModule({
       }
       P.punto(0,0,{color:'--muted',r:3});
       puntos.forEach(([x,y])=>P.punto(x,y,{color:'--s7',r:5}));
+      /* la manija es el pie de la perpendicular: moverla desplaza la recta */
+      P.manija(foot[0],foot[1],(x,y)=>sC4.fijar(aPaso(y-x,.05)),{color:'--s6'});
       if(estado==='tangente'&&puntos.length===1){
         P.texto(puntos[0][0],puntos[0][1],'tangencia',{color:'--s7',dx:8,dy:-8,tam:12});
       }
     }
     P4.dibujar(pintarC4);
+    pistaArrastre(c4,'Arrastra la recta (su punto naranjo) hacia el centro y hacia afuera.');
     const leerC4=lectura(c4);
     let reglaC4=null;
     function actualizarC4(){
@@ -216,7 +224,7 @@ registerModule({
         reglaC4.set('La recta pasa a distancia $d='+d.toFixed(2)+'$ del centro, mayor que $r=2$: es <b>exterior</b> y no corta a la circunferencia.');
       }
     }
-    controlValor(c4,{label:'c',min:-4.5,max:4.5,paso:0.05,valor:cG4,unidad:'',
+    const sC4=controlValor(c4,{label:'c',min:-4.5,max:4.5,paso:0.05,valor:cG4,unidad:'',
       onChange:v=>{ cG4=v; actualizarC4(); }});
     reglaC4=textoVivo(c4);
     reglaC4.calibrar([

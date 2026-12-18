@@ -22,7 +22,7 @@ registerModule({
     const cajaP1=el('div',{class:'plot'}); c1.append(cajaP1);
     const P1=Plano(cajaP1,{xMin:-3.6,xMax:3.6,yMin:-3.2,yMax:3.2,alto:340,iso:true});
     const leerC1=lectura(c1);
-    P1.animar((P,t)=>{
+    const A1=P1.animar((P,t)=>{
       const th=(t/8)*2*Math.PI;
       const ax=rA*Math.cos(th), ay=rA*Math.sin(th);
       P.ejes();
@@ -31,6 +31,10 @@ registerModule({
       P.parametrica(s=>[ax*s,0],0,1,{color:'--s1',grosor:3});
       P.parametrica(s=>[ax,ay*s],0,1,{color:'--s2',grosor:3});
       P.vector(0,0,ax,ay,{color:'--s7',grosor:3,etiqueta:'A'});
+      P.manija(ax,ay,(x,y)=>{
+        sRA.fijar(aPaso(Math.hypot(x,y),.1));
+        A1.fijar(((Math.atan2(y,x)+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*8);
+      },{color:'--s7'});
       P.texto(ax/2,0,'Ax = '+ax.toFixed(2),{color:'--s1',dy:ay>=0?18:-10,dx:-24});
       P.texto(ax,ay/2,'Ay = '+ay.toFixed(2),{color:'--s2',dx:ax>=0?8:-70});
       leerC1.set([
@@ -40,7 +44,8 @@ registerModule({
         ['Ay', ay.toFixed(2)]
       ]);
     },{duracion:8});
-    controlValor(c1,{label:'‖A‖',min:0.8,max:3,paso:0.1,valor:rA,unidad:'',
+    pistaArrastre(c1,'Arrastra la punta de A: cambian su dirección y su largo.');
+    const sRA=controlValor(c1,{label:'‖A‖',min:0.8,max:3,paso:0.1,valor:rA,unidad:'',
       onChange:v=>{ rA=v; }});
 
     leyenda(c1,[['--grid','î, ĵ (canónicos)'],['--s7','A'],['--s1','Ax'],['--s2','Ay']]);
@@ -59,7 +64,7 @@ registerModule({
     const cajaP2=el('div',{class:'plot'}); c2.append(cajaP2);
     const P2=Plano(cajaP2,{xMin:-3.6,xMax:3.6,yMin:-3.6,yMax:3.6,alto:340,iso:true});
     const leerC2=lectura(c2);
-    P2.animar((P,t)=>{
+    const A2=P2.animar((P,t)=>{
       const mag=1.8+1.5*Math.sin(2*Math.PI*t/6);
       const th=angC2*Math.PI/180;
       const vx=mag*Math.cos(th), vy=mag*Math.sin(th);
@@ -68,13 +73,21 @@ registerModule({
       P.parametrica(a=>[Math.cos(a),Math.sin(a)],0,2*Math.PI,{color:'--grid',grosor:1.4});
       P.vector(0,0,vx,vy,{color:'--s1',grosor:3,etiqueta:'v'});
       P.vector(0,0,ux,uy,{color:'--s7',grosor:2.6,etiqueta:'v̂'});
+      /* arrastrar la punta de v fija su dirección (el control) y su largo
+         (el instante del ciclo que da ese largo) */
+      P.manija(vx,vy,(x,y)=>{
+        sAng2.fijar(Math.round(((Math.atan2(y,x)*180/Math.PI)+360)%360));
+        const k=Math.max(-1,Math.min(1,(Math.hypot(x,y)-1.8)/1.5));
+        A2.fijar(((Math.asin(k)/(2*Math.PI))*6+6)%6);
+      },{color:'--s1'});
       leerC2.set([
         ['‖v‖', mag.toFixed(2)],
         ['v̂ = v/‖v‖', '('+ux.toFixed(3)+', '+uy.toFixed(3)+')'],
         ['‖v̂‖', Math.hypot(ux,uy).toFixed(3)]
       ]);
     },{duracion:6});
-    controlValor(c2,{label:'dirección de v',min:0,max:360,paso:1,valor:angC2,unidad:'°',
+    pistaArrastre(c2,'Arrastra la punta de v: el unitario v̂ copia su dirección pero se queda con largo 1.');
+    const sAng2=controlValor(c2,{label:'dirección de v',min:0,max:360,paso:1,valor:angC2,unidad:'°',
       onChange:v=>{ angC2=v; }});
 
     leyenda(c2,[['--s1','v'],['--s7','v̂ (unitario)']]);
@@ -92,7 +105,7 @@ registerModule({
     const cajaP3=el('div',{class:'plot'}); c3.append(cajaP3);
     const P3=Plano(cajaP3,{xMin:-8,xMax:8,yMin:-8,yMax:8,alto:380,iso:true});
     const leerC3=lectura(c3);
-    P3.animar((P,t)=>{
+    const A3=P3.animar((P,t)=>{
       const th=(t/12)*2*Math.PI;
       const vx=rv*Math.cos(th), vy=rv*Math.sin(th);
       const magU=Math.hypot(u1p,u2p);
@@ -112,6 +125,11 @@ registerModule({
       P.parametrica(s=>[px*s,py*s],0,1,{color:colProj,grosor:3.6});
       P.parametrica(s=>[vx+(px-vx)*s,vy+(py-vy)*s],0,1,{color:'--grid',grosor:1.6,guiones:true});
       P.punto(px,py,{color:colProj,r:3.5});
+      P.manija(u1p,u2p,(x,y)=>{ su1p.fijar(aPaso(x,.5)); su2p.fijar(aPaso(y,.5)); },{color:'--s1',id:'u'});
+      P.manija(vx,vy,(x,y)=>{
+        srv.fijar(aPaso(Math.hypot(x,y),.5));
+        A3.fijar(((Math.atan2(y,x)+2*Math.PI)%(2*Math.PI))/(2*Math.PI)*12);
+      },{color:'--s2',id:'v'});
       /* el rótulo «proy» se aleja perpendicularmente de la recta de u, hacia
          el lado contrario de v, para no pisar ni la etiqueta de u ni la de v */
       const away=delta>=0?-1:1;
@@ -125,11 +143,12 @@ registerModule({
         ['relación', dot>0.3?'agudo':(dot<-0.3?'obtuso':'≈ recto')]
       ]);
     },{duracion:12});
-    controlValor(c3,{label:'u₁',min:-5,max:5,paso:0.5,valor:u1p,unidad:'',
+    pistaArrastre(c3,'Arrastra las puntas de u y de v y mira cómo cambia la proyección.');
+    const su1p=controlValor(c3,{label:'u₁',min:-5,max:5,paso:0.5,valor:u1p,unidad:'',
       onChange:v=>{u1p=v;}});
-    controlValor(c3,{label:'u₂',min:-5,max:5,paso:0.5,valor:u2p,unidad:'',
+    const su2p=controlValor(c3,{label:'u₂',min:-5,max:5,paso:0.5,valor:u2p,unidad:'',
       onChange:v=>{u2p=v;}});
-    controlValor(c3,{label:'‖v‖',min:1,max:6,paso:0.5,valor:rv,unidad:'',
+    const srv=controlValor(c3,{label:'‖v‖',min:1,max:6,paso:0.5,valor:rv,unidad:'',
       onChange:v=>{rv=v;}});
 
     leyenda(c3,[['--s1','u'],['--s2','v'],['--s4','θ'],['--s7','proyección (ángulo agudo)'],['--s8','proyección (ángulo obtuso)']]);
@@ -162,7 +181,13 @@ registerModule({
         P.parametrica(k=>[p0[0]+(p1[0]-p0[0])*k,p0[1]+(p1[1]-p0[1])*k],0,1,{color:'--s2',grosor:1.6});
         P.parametrica(k=>[p1[0]+(p2[0]-p1[0])*k,p1[1]+(p2[1]-p1[1])*k],0,1,{color:'--s2',grosor:1.6});
       }
+      P.manija(u1q,u2q,(x,y)=>{ su1q.fijar(aPaso(x,.5)); su2q.fijar(aPaso(y,.5)); },{color:'--s1',id:'u'});
+      P.manija(vx,vy,(x,y)=>{
+        srvq.fijar(aPaso(Math.hypot(x,y),.5));
+        sAngQ.fijar(Math.round(((Math.atan2(y,x)*180/Math.PI)+360)%360));
+      },{color:perp?'--s2':'--s7',id:'v'});
     });
+    pistaArrastre(c4,'Arrastra la punta de v alrededor de u hasta que aparezca la marca de ángulo recto.');
     const leerC4=lectura(c4);
     function actualizarC4(){
       P4.redibujar();
@@ -178,13 +203,13 @@ registerModule({
         ['relación', perp?'perpendiculares':(dot>0?'agudo':'obtuso')]
       ]);
     }
-    controlValor(c4,{label:'u₁',min:-5,max:5,paso:0.5,valor:u1q,unidad:'',
+    const su1q=controlValor(c4,{label:'u₁',min:-5,max:5,paso:0.5,valor:u1q,unidad:'',
       onChange:v=>{u1q=v; actualizarC4();}});
-    controlValor(c4,{label:'u₂',min:-5,max:5,paso:0.5,valor:u2q,unidad:'',
+    const su2q=controlValor(c4,{label:'u₂',min:-5,max:5,paso:0.5,valor:u2q,unidad:'',
       onChange:v=>{u2q=v; actualizarC4();}});
-    controlValor(c4,{label:'‖v‖',min:1,max:6,paso:0.5,valor:rvq,unidad:'',
+    const srvq=controlValor(c4,{label:'‖v‖',min:1,max:6,paso:0.5,valor:rvq,unidad:'',
       onChange:v=>{rvq=v; actualizarC4();}});
-    controlValor(c4,{label:'dirección de v',min:0,max:360,paso:1,valor:angQ,unidad:'°',
+    const sAngQ=controlValor(c4,{label:'dirección de v',min:0,max:360,paso:1,valor:angQ,unidad:'°',
       onChange:v=>{angQ=v; actualizarC4();}});
     actualizarC4();
 
