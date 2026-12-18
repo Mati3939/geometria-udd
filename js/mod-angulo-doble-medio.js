@@ -29,14 +29,16 @@ registerModule({
       /* la altura de cada punto: el seno */
       P.parametrica(s=>[cx,cy*s],0,1,{color:'--s1',grosor:3.6});
       P.parametrica(s=>[cx2,cy2*s],0,1,{color:'--s6',grosor:3.6});
-      P.punto(cx,cy,{color:'--s1',r:5});
       P.punto(cx2,cy2,{color:'--s6',r:5});
+      /* x vive en [0°,180°]: debajo del eje se pega al extremo más cercano */
+      P.manija(cx,cy,(x,y)=>{ let g=Math.atan2(y,x)*180/Math.PI; if(g<0) g=g<-90?180:0; sX1.fijar(Math.round(g)); },{color:'--s1'});
       P.texto(cx,cy/2,'sen x',{color:'--s1',dx:cx>=0?8:-58,tam:12});
       P.texto(cx2,cy2/2,'sen 2x',{color:'--s6',dx:cx2>=0?8:-64,tam:12});
       P.texto(0.16*Math.cos(th/2),0.16*Math.sin(th/2),'x',{color:'--s4',tam:11});
       P.texto(0.46*Math.cos(th2/2),0.46*Math.sin(th2/2),'2x',{color:'--s7',tam:11});
     });
-    controlValor(c1,{label:'x',min:0,max:180,paso:1,valor:xg1,unidad:'°',
+    pistaArrastre(c1,'Arrastra el punto azul (x): el naranjo (2x) se mueve el doble de rápido.');
+    const sX1=controlValor(c1,{label:'x',min:0,max:180,paso:1,valor:xg1,unidad:'°',
       onChange:v=>{ xg1=v; P1.redibujar(); actualizarC1(); }});
     const leerC1=lectura(c1);
     function actualizarC1(){
@@ -82,9 +84,10 @@ registerModule({
       const y0=Math.cos(2*x0c3*Math.PI/180);
       const w=P.ventana();
       P.parametrica(s=>[x0c3,w.yMin+(w.yMax-w.yMin)*s],0,1,{color:'--muted',grosor:1,guiones:true});
-      P.punto(x0c3,y0,{color:'--s1',r:5});
+      P.manija(x0c3,y0,(x)=>sX3.fijar(Math.round(Math.max(0,Math.min(360,x)))),{color:'--s1'});
     });
-    controlValor(c3,{label:'x',min:0,max:360,paso:1,valor:x0c3,unidad:'°',
+    pistaArrastre(c3,'Arrastra el punto a lo largo de la curva.');
+    const sX3=controlValor(c3,{label:'x',min:0,max:360,paso:1,valor:x0c3,unidad:'°',
       onChange:v=>{ x0c3=v; P3.redibujar(); actualizarC3(); }});
     const leerC3=lectura(c3);
     function actualizarC3(){
@@ -130,7 +133,7 @@ registerModule({
       P.parametrica(s=>[hx*s,hy*s],0,1,{color:'--s7',grosor:1.4});
       P.parametrica(s=>[hx,hy*s],0,1,{color:hy>=0?'--s2':'--s8',grosor:3.4});
       P.parametrica(s=>[hx*s,0],0,1,{color:hx>=0?'--s2':'--s8',grosor:3.4});
-      P.punto(hx,hy,{color:'--s7',r:6});
+      P.manija(hx,hy,(x,y)=>sX4.fijar(2*Math.round((Math.atan2(y,x)*180/Math.PI+360)%360)),{color:'--s7',r:7});
       P.texto(hx,hy,'x/2',{color:'--s7',dx:8,dy:-8});
     });
     function actualizarC4(){
@@ -149,7 +152,8 @@ registerModule({
         ['cos(x/2)', cosH.toFixed(3)]
       ]);
     }
-    controlValor(c4,{label:'x',min:0,max:720,paso:1,valor:xg4,unidad:'°',
+    pistaArrastre(c4,'Arrastra el punto x/2 por el círculo: x es el doble y puede dar casi dos vueltas.');
+    const sX4=controlValor(c4,{label:'x',min:0,max:720,paso:1,valor:xg4,unidad:'°',
       onChange:v=>{ xg4=v; P4.redibujar(); actualizarC4(); }});
     c4.append(reglaC4);
     const leerC4=lectura(c4);

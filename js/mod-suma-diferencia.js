@@ -178,8 +178,10 @@ registerModule({
       P.parametrica(a=>[Math.cos(a),Math.sin(a)],0,2*Math.PI,{color:'--grid',grosor:1.4});
       P.parametrica(s=>[Qx*s,Qy*s],0,1,{color:'--s1',grosor:3});
       P.parametrica(s=>[Qx+(Px-Qx)*s,Qy+(Py-Qy)*s],0,1,{color:'--s2',grosor:3});
-      P.punto(Qx,Qy,{color:'--s1',r:4});
-      P.punto(Px,Py,{color:'--s7',r:5});
+      const ang=(x,y)=>Math.atan2(y,x)*180/Math.PI;
+      /* Q está sobre la dirección de a, a distancia cos b (al revés si cos b < 0) */
+      P.manija(Qx,Qy,(x,y)=>{ let g=ang(x,y); if(Math.cos(bG3*Math.PI/180)<0) g+=180; g=((g+540)%360)-180; sA3.fijar(Math.max(-170,Math.min(170,Math.round(g)))); },{color:'--s1',id:'Q'});
+      P.manija(Px,Py,(x,y)=>{ let b=ang(x,y)-aG3; b=((b+540)%360)-180; sB3.fijar(Math.max(-170,Math.min(170,Math.round(b)))); },{color:'--s7',id:'P'});
       P.texto(Qx,Qy,'Q',{color:'--s1',tam:12,dx:Qx>=0?9:-18,dy:Qy>=0?-9:15});
       P.texto(Px,Py,'P',{color:'--s7',tam:12,dx:Px>=0?9:-18,dy:Py>=0?-9:15});
       /* franja de alturas (izquierda, sen) y de anchos (abajo, cos), a la vez —
@@ -207,9 +209,10 @@ registerModule({
         ['(tan a+tan b)/(1−tan a tan b)', fmt(tanD)]
       ]);
     }
-    controlValor(c3,{label:'a',min:-170,max:170,paso:1,valor:aG3,unidad:'°',
+    pistaArrastre(c3,'Arrastra Q (fija a) y P (fija a + b) por el círculo: las dos columnas de la lectura siguen siendo iguales.');
+    const sA3=controlValor(c3,{label:'a',min:-170,max:170,paso:1,valor:aG3,unidad:'°',
       onChange:v=>{ aG3=v; actualizarC3(); }});
-    controlValor(c3,{label:'b',min:-170,max:170,paso:1,valor:bG3,unidad:'°',
+    const sB3=controlValor(c3,{label:'b',min:-170,max:170,paso:1,valor:bG3,unidad:'°',
       onChange:v=>{ bG3=v; actualizarC3(); }});
     const leerC3=lectura(c3);
     actualizarC3();

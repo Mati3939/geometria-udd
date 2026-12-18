@@ -24,8 +24,9 @@ registerModule({
 
     const cajaP1=el('div',{class:'plot'}); c1.append(cajaP1);
     const P1=Plano(cajaP1,{xMin:-1.35,xMax:1.35,yMin:-1.35,yMax:1.35,alto:340,iso:true});
+    pistaArrastre(c1,'Arrastra el punto por el círculo: el cateto azul es cos θ y el verde es sen θ.');
     const leerC1=lectura(c1);
-    P1.animar((P,t)=>{
+    const A1=P1.animar((P,t)=>{
       const th=t*Math.PI/4;                 /* una vuelta completa cada 8 s */
       const cx=Math.cos(th), cy=Math.sin(th);
       P.ejes();
@@ -36,7 +37,7 @@ registerModule({
       P.parametrica(s=>[cx*s,0],0,1,{color:'--s1',grosor:3.4});
       P.parametrica(s=>[cx,cy*s],0,1,{color:'--s2',grosor:3.4});
       P.parametrica(s=>[cx*s,cy*s],0,1,{color:'--s7',grosor:2});
-      P.punto(cx,cy,{color:'--s7',r:5});
+      P.manija(cx,cy,(x,y)=>A1.fijar(((Math.atan2(y,x)+2*Math.PI)%(2*Math.PI))/(Math.PI/4)),{color:'--s7'});
       P.texto(cx/2,0,'cos θ',{color:'--s1',dy:16,dx:-14});
       P.texto(cx,cy/2,'sen θ',{color:'--s2',dx:9});
       P.texto(0.3*Math.cos(th/2),0.3*Math.sin(th/2),'θ',{color:'--s4',tam:13});
@@ -76,8 +77,9 @@ registerModule({
 
     const cajaP3=el('div',{class:'plot'}); c3.append(cajaP3);
     const P3=Plano(cajaP3,{xMin:-1.3,xMax:2.7,yMin:-2.2,yMax:2.2,alto:360,iso:true});
+    pistaArrastre(c3,'Arrastra el punto del círculo: la altura en x = 1 es tan θ y la distancia al origen es sec θ.');
     const leerC3=lectura(c3);
-    P3.animar((P,t)=>{
+    const A3=P3.animar((P,t)=>{
       /* θ va de −1,15 a 1,15 rad y vuelve: no se cruza ±π/2, donde tan y sec
          se van al infinito y no habría nada que dibujar */
       const u=t/5, th=1.15*Math.sin(2*Math.PI*u);
@@ -93,8 +95,12 @@ registerModule({
       P.parametrica(s=>[s,0],0,1,{color:'--s4',grosor:3.4});
       P.parametrica(s=>[1,tg*s],0,1,{color:'--s6',grosor:3.4});
       P.parametrica(s=>[s,tg*s],0,1,{color:'--s7',grosor:2.2});
-      P.punto(cx,cy,{color:'--grid',r:4});
       P.punto(1,tg,{color:'--s6',r:5});
+      /* el punto del círculo se arrastra; θ queda acotado a ±1,15 rad */
+      P.manija(cx,cy,(x,y)=>{
+        const a=Math.max(-1.149,Math.min(1.149,Math.atan2(y,x)));
+        A3.fijar(((Math.asin(a/1.15)/(2*Math.PI))*5+5)%5);
+      },{color:'--s7'});
       P.texto(0.5,0,'1',{color:'--s4',dy:16});
       P.texto(1,tg/2,'tan θ',{color:'--s6',dx:9});
       P.texto(0.55,tg*0.55,'sec θ',{color:'--s7',dx:-6,dy:-9});
@@ -142,7 +148,7 @@ registerModule({
       const signo=cy>=0?1:-1;
       P.parametrica(a=>[0.26*Math.cos(ejeX+signo*a*(cx>=0?1:-1)),0.26*Math.sin(ejeX+signo*a*(cx>=0?1:-1))],0,thr,{color:'--s2',grosor:3});
       P.parametrica(s=>[cx*s,cy*s],0,1,{color:'--s7',grosor:2.4});
-      P.punto(cx,cy,{color:'--s7',r:5});
+      P.manija(cx,cy,(x,y)=>{ const g=Math.round((Math.atan2(y,x)*180/Math.PI+360)%360); const base=thG-(((thG%360)+360)%360); sTh4.fijar(base+g); },{color:'--s7'});
       P.texto(0.56*Math.cos(thVuelta/2),0.56*Math.sin(thVuelta/2),'θ',{color:'--s4',tam:13});
       /* la etiqueta de θr sale por fuera de su arco (0,26) y del lado contrario
          al lado terminal, para no quedar encima del radio violeta */
@@ -186,7 +192,7 @@ registerModule({
         ['signo de tan θ', sg(cy/cx)]
       ]);
     }
-    controlValor(c4,{label:'θ',min:-360,max:720,paso:1,valor:thG,
+    const sTh4=controlValor(c4,{label:'θ',min:-360,max:720,paso:1,valor:thG,
       onChange:v=>{ thG=v; P4.redibujar(); actualizarC4(); }});
     reglaC4=textoVivo(c4);
     /* los cinco mensajes posibles, medidos una sola vez: el párrafo se queda
@@ -198,6 +204,7 @@ registerModule({
       'Cuadrante III, así que la regla que corresponde es $\\theta_r=\\theta-180^\\circ$, y da $\\theta_r=30^\\circ$.',
       'Cuadrante IV, así que la regla que corresponde es $\\theta_r=360^\\circ-\\theta$, y da $\\theta_r=30^\\circ$.'
     ]);
+    pistaArrastre(c4,'Arrastra el punto a cualquier cuadrante y mira qué ángulo de referencia le toca.');
     const leerC4=lectura(c4);
     actualizarC4();
 

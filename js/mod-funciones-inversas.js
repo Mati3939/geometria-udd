@@ -71,9 +71,10 @@ registerModule({
       P.curva(x=>x,{color:'--grid',grosor:1.4,guiones:true});
       P.curva(arcsenDeSen,{color:'--s1',grosor:2.4});
       const y0=arcsenDeSen(xC2);
-      P.punto(xC2,y0,{color:'--s7',r:6});
+      P.manija(xC2,y0,(x)=>sX2.fijar(aPaso(Math.max(-7.85,Math.min(7.85,x)),.02)),{color:'--s7'});
     });
-    controlValor(c2,{label:'x',min:-7.85,max:7.85,paso:0.02,valor:xC2,unidad:'',
+    pistaArrastre(c2,'Arrastra el punto por el diente de sierra y sal de la franja verde.');
+    const sX2=controlValor(c2,{label:'x',min:-7.85,max:7.85,paso:0.02,valor:xC2,unidad:'',
       onChange:v=>{ xC2=v; P2.redibujar(); actualizarC2(); }});
     /* los dos mensajes tienen largos muy distintos: se calibra con ambos
        para que la tarjeta no cambie de alto al arrastrar */
@@ -135,7 +136,9 @@ registerModule({
         const x0=Math.cos(alturaC4);
         P.punto(x0,alturaC4,{color:'--s7',r:6});
       }
+      P.manija(-1.15,alturaC4,(x,y)=>sAlt4.fijar(aPaso(Math.max(-0.4,Math.min(3.5,y)),.02)),{color:'--s4'});
     });
+    pistaArrastre(c4,'Arrastra la recta horizontal desde su punto de la izquierda, también por encima de π.');
     function actualizarC4(){
       if(alturaC4>=0&&alturaC4<=Math.PI){
         leerC4.set([['altura', alturaC4.toFixed(2)],['único corte en x', Math.cos(alturaC4).toFixed(3)]]);
@@ -143,7 +146,7 @@ registerModule({
         leerC4.set([['altura', alturaC4.toFixed(2)],['corte', 'no hay — fuera de [0, π]']]);
       }
     }
-    controlValor(c4,{label:'altura',min:-0.4,max:3.5,paso:0.02,valor:alturaC4,unidad:'',
+    const sAlt4=controlValor(c4,{label:'altura',min:-0.4,max:3.5,paso:0.02,valor:alturaC4,unidad:'',
       onChange:v=>{ alturaC4=v; P4.redibujar(); actualizarC4(); }});
     const leerC4=lectura(c4); actualizarC4();
 
@@ -170,7 +173,7 @@ registerModule({
       P.parametrica(a=>[0.2*Math.cos(a),0.2*Math.sin(a)],0,thO,{color:'--s2',grosor:2.2});
       const thB=Math.atan(xC5/y);
       P.parametrica(a=>[xC5-0.2*Math.sin(a),y-0.2*Math.cos(a)],0,thB,{color:'--s1',grosor:2.2});
-      P.punto(xC5,y,{color:'--s7',r:4}); P.punto(0,0,{color:'--muted',r:3});
+      P.manija(xC5,y,(x)=>sX5.fijar(aPaso(Math.max(0.05,Math.min(0.95,x)),.01)),{color:'--s7'}); P.punto(0,0,{color:'--muted',r:3});
       P.texto(xC5/2,0,'x',{color:'--s4',dy:16});
       P.texto(xC5,y/2,'√(1−x²)',{color:'--s6',dx:8});
       P.texto(xC5/2,y/2,'1',{color:'--s7',dx:-16,dy:-8});
@@ -186,7 +189,8 @@ registerModule({
         ['suma', (thO+thB).toFixed(3)+' (π/2 ≈ '+(Math.PI/2).toFixed(3)+')']
       ]);
     }
-    controlValor(c5,{label:'x',min:0.05,max:0.95,paso:0.01,valor:xC5,unidad:'',
+    pistaArrastre(c5,'Arrastra el vértice por el arco: los dos ángulos cambian, pero su suma no.');
+    const sX5=controlValor(c5,{label:'x',min:0.05,max:0.95,paso:0.01,valor:xC5,unidad:'',
       onChange:v=>{ xC5=v; P5.redibujar(); actualizarC5(); }});
     const leerC5=lectura(c5); actualizarC5();
 

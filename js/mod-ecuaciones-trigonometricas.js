@@ -21,11 +21,13 @@ registerModule({
       'Los cortes marcados son los de este tramo; las dos familias siguen fuera de él, de vuelta en vuelta.',
       'Con $|a|\\gt 1$ la recta no llega a tocar la curva en ningún punto: la ecuación no tiene solución.'
     ]);
-    P1.animar((P,t)=>{
+    const A1=P1.animar((P,t)=>{
       const a=1.3*Math.sin(t*Math.PI/4);
       P.ejes();
       P.curva(x=>Math.sin(x),{color:'--muted',grosor:1.6});
       P.curva(()=>a,{color:'--s4',grosor:2.2});
+      /* la recta y = a se sube y se baja tomándola de su extremo izquierdo */
+      P.manija(-2.75*Math.PI,a,(x,y)=>{ const k=Math.max(-1,Math.min(1,y/1.3)); A1.fijar(((Math.asin(k)*4/Math.PI)+8)%8); },{color:'--s4'});
       let n=0;
       if(Math.abs(a)<=1){
         const al=Math.asin(a);
@@ -46,6 +48,7 @@ registerModule({
         ? 'Los cortes marcados son los de este tramo; las dos familias siguen fuera de él, de vuelta en vuelta.'
         : 'Con $|a|\\gt 1$ la recta no llega a tocar la curva en ningún punto: la ecuación no tiene solución.');
     },{duracion:8});
+    pistaArrastre(c1,'Arrastra la recta y = a hacia arriba y hacia abajo, también más allá de 1.');
 
     c1.append(el('p',{},'Cuando $|a|\\le 1$ aparecen ',el('b',{},'dos'),' familias de cortes, una por cada vuelta: una nace en $\\operatorname{arcsen} a$ y avanza de a $2\\pi$ (puntos verdes), la otra nace en $\\pi-\\operatorname{arcsen} a$ y avanza también de a $2\\pi$ (puntos violeta). Cuando $|a|\\gt1$ la recta queda por completo arriba o por completo abajo de la curva: no hay ningún corte, y la ecuación no tiene solución.'));
     c1.append(el('div',{class:'formula',html:'$$\\operatorname{sen}(x)=a,\\ |a|\\le 1 \\;\\Longrightarrow\\; x=\\operatorname{arcsen} a+2k\\pi \\quad\\text{ó}\\quad x=\\pi-\\operatorname{arcsen} a+2k\\pi,\\qquad k\\in\\mathbb{Z}$$'}));
@@ -61,6 +64,7 @@ registerModule({
     let modoC2='sen', thC2=40;
     const cajaC2=el('div',{class:'plot'}); c2.append(cajaC2);
     const P2=Plano(cajaC2,{xMin:-1.35,xMax:1.35,yMin:-1.35,yMax:1.35,alto:340,iso:true});
+    const moverTh=(x,y)=>sTh2.fijar(Math.max(-150,Math.min(150,Math.round(Math.atan2(y,x)*180/Math.PI))));
     P2.dibujar(P=>{
       const th=thC2*Math.PI/180, cx=Math.cos(th), cy=Math.sin(th);
       const w=P.ventana();
@@ -68,11 +72,11 @@ registerModule({
       P.parametrica(a=>[Math.cos(a),Math.sin(a)],0,2*Math.PI,{color:'--grid',grosor:1.4});
       if(modoC2==='sen'){
         P.parametrica(s=>[w.xMin+(w.xMax-w.xMin)*s,cy],0,1,{color:'--grid',grosor:1.4,guiones:true});
-        P.punto(cx,cy,{color:'--s7',r:5}); P.texto(cx,cy,'θ',{color:'--s7',dx:9,dy:-9});
+        P.manija(cx,cy,moverTh,{color:'--s7'}); P.texto(cx,cy,'θ',{color:'--s7',dx:11,dy:-11});
         P.punto(-cx,cy,{color:'--s2',r:5}); P.texto(-cx,cy,'π−θ',{color:'--s2',dx:-42,dy:-9});
       } else {
         P.parametrica(s=>[cx,w.yMin+(w.yMax-w.yMin)*s],0,1,{color:'--grid',grosor:1.4,guiones:true});
-        P.punto(cx,cy,{color:'--s7',r:5}); P.texto(cx,cy,'θ',{color:'--s7',dx:9,dy:-9});
+        P.manija(cx,cy,moverTh,{color:'--s7'}); P.texto(cx,cy,'θ',{color:'--s7',dx:11,dy:-11});
         P.punto(cx,-cy,{color:'--s1',r:5}); P.texto(cx,-cy,'−θ',{color:'--s1',dx:9,dy:16});
       }
     });
@@ -84,7 +88,8 @@ registerModule({
         leerC2.set([['θ', thC2+'°'],['cos θ', cx.toFixed(3)],['ángulo con el mismo coseno', '−θ = '+(-thC2)+'°']]);
       }
     }
-    controlValor(c2,{label:'θ',min:-150,max:150,paso:1,valor:thC2,
+    pistaArrastre(c2,'Arrastra θ por el círculo y mira dónde aparece su gemelo.');
+    const sTh2=controlValor(c2,{label:'θ',min:-150,max:150,paso:1,valor:thC2,
       onChange:v=>{ thC2=v; P2.redibujar(); actualizarC2(); }});
     btnGroup(c2,[{label:'Mismo seno',value:'sen'},{label:'Mismo coseno',value:'cos'}],v=>{ modoC2=v; P2.redibujar(); actualizarC2(); });
     const leerC2=lectura(c2);
