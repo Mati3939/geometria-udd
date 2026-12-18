@@ -86,7 +86,7 @@ function planoComplejo(sec,op){
       ? '$$\\sqrt['+n+']{z}:\\ '+R.map((p,k)=>'w_'+k+'='+binomial(p[0],p[1])).join(',\\ ')+'$$'
       : '$$'+etq+'='+(R.length?binomial(R[0][0],R[0][1]):'\\text{no existe}')+'$$';
     renderMath(fz); renderMath(fr);
-    L.set([['|z|',fC(Math.hypot(a,b))],['arg z',fC(argGrados(a,b))+'°'],['z̄',fC(a)+(b<=0?' + ':' − ')+fC(Math.abs(b))+'i'],['|w|',fC(Math.hypot(w[0],w[1]))]]);
+    L.set([['|z|',fC(Math.hypot(a,b))],['arg z',fC(argGrados(a,b))+'°'],['z̄',(r2=>{ const re=fC(a), m=Math.abs(b), im=(Math.abs(m-1)<5e-3?'':fC(m))+'i'; return Math.abs(b)<5e-3?re:(Math.abs(a)<5e-3?(b>0?'−':'')+im:re+(b<=0?' + ':' − ')+im); })()],['|w|',fC(Math.hypot(w[0],w[1]))]]);
     const fp=c.querySelector('.formula-polar')||el('div',{class:'formula formula-polar'});
     if(!fp.parentNode) fr.after(fp);
     fp.innerHTML='$$z='+polar(a,b)+'$$'; renderMath(fp);
@@ -141,7 +141,7 @@ function tablaVerdad(sec,op){
   c.append(form,teclas);
   const msg=el('p',{class:'msg'}), zona=el('div',{class:'tabla-verdad'});
   c.append(msg,zona);
-  if(!op.compacto) c.append(el('p',{class:'note'},'También se puede escribir con el teclado: ~ o ! para ¬, & para ∧, | para ∨, -> para → y <-> para ↔.'));
+  if(!op.compacto) c.append(el('p',{class:'note'},'También se puede escribir con el teclado: ',el('code',{},'~'),' o ',el('code',{},'!'),' para ¬, ',el('code',{},'&'),' para ∧, ',el('code',{},'|'),' para ∨, ',el('code',{},'->'),' para → y ',el('code',{},'<->'),' para ↔.'));
   sec.append(c);
   function armar(){
     zona.textContent='';
