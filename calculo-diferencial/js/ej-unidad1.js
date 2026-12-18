@@ -68,7 +68,7 @@ registrarPractica('continuidad',[
    pistas:[R`$f(x)=x^3+x-1$ es un polinomio, así que es continua.`,R`Evalúa $f(0)$ y $f(1)$ y mira los signos.`],
    pasos:[
      {tex:R`f(0)=-1<0\qquad f(1)=1>0`, nota:'Signos distintos.'},
-     {tex:R`f\ \text{continua en }[0,1]\ \Rightarrow\ \exists\,c\in(0,1):\ f(c)=0`, nota:'Teorema del valor intermedio.'}
+     {tex:R`\begin{gathered}f\ \text{continua en }[0,1]\\ \Rightarrow\ \exists\,c\in(0,1):\ f(c)=0\end{gathered}`, nota:'Teorema del valor intermedio.'}
    ], res:R`Por el teorema del valor intermedio hay una raíz en $(0,1)$ (está cerca de $0{,}68$).`,
    lab:{f:'x^3+x-1', a:0.5, xMin:-2, xMax:2, yMin:-3, yMax:3}, ver:'valor intermedio'},
   {tipo:'alt', q:R`¿Cuál de estas funciones es continua en todo $\mathbb R$?`, op:[R`$\frac1x$`,R`$\sqrt x$`,R`$e^x$`,R`$\ln x$`], ok:2,
@@ -90,7 +90,7 @@ registrarPractica('asintotas',[
    pistas:[R`El grado de arriba es uno más que el de abajo: hay oblicua.`,R`Divide $x^2+1$ entre $x-1$.`],
    pasos:[
      {tex:R`\frac{x^2+1}{x-1}=x+1+\frac{2}{x-1}`, nota:'División de polinomios.'},
-     {tex:R`\frac{2}{x-1}\xrightarrow[x\to\pm\infty]{}0\ \Rightarrow\ y=x+1`, nota:''}
+     {tex:R`\begin{gathered}\frac{2}{x-1}\xrightarrow[x\to\pm\infty]{}0\\ \Rightarrow\ y=x+1\end{gathered}`, nota:''}
    ], res:R`$y=x+1$ (y además vertical en $x=1$).`,
    lab:{f:'(x^2+1)/(x-1)', a:3, xMin:-6, xMax:8, yMin:-8, yMax:12}, ver:'Asíntota oblicua'},
   {tipo:'num', q:R`¿Cuál es la asíntota horizontal de $f(x)=\dfrac{3x^2-x}{6x^2+5}$? Escribe el valor de $y$.`, ok:0.5, tol:0.002,

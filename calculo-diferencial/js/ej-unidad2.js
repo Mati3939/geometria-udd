@@ -131,7 +131,7 @@ registrarPractica('implicita',[
    pistas:[R`El lado derecho es un producto: $(6xy)'=6y+6x\,y'$.`,R`Junta los términos con $y'$ a un lado.`],
    pasos:[
      {tex:R`3x^2+3y^2y'=6y+6x\,y'`, nota:''},
-     {tex:R`y'\left(3y^2-6x\right)=6y-3x^2\ \Rightarrow\ y'=\frac{2y-x^2}{y^2-2x}`, nota:''},
+     {tex:R`\begin{gathered}y'\left(3y^2-6x\right)=6y-3x^2\\ \Rightarrow\ y'=\frac{2y-x^2}{y^2-2x}\end{gathered}`, nota:''},
      {tex:R`y'(3,3)=\frac{6-9}{9-6}=-1`, nota:''}
    ], ver:'El procedimiento'},
   {tipo:'num', q:R`Si $xy=6$, ¿cuánto vale $y'$ en el punto $(2,3)$?`, ok:-1.5, tol:0.001,

@@ -722,3 +722,8 @@ details.card.plegable[open]{padding-bottom:1.4rem;}
 .tabla-lim th,.tabla-lim td{border:1px solid var(--border); padding:.3rem .45rem; text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums;}
 .tabla-lim th{color:var(--ink2); font-weight:600;}
 .tabla-lim td:first-child,.tabla-lim th:first-child{font-weight:700;}
+
+/* En este ramo las fórmulas de la resolución son largas: la nota va debajo
+   de la fórmula y la fórmula usa todo el ancho. */
+.pasos-linea{flex-direction:column; align-items:stretch; gap:.15rem;}
+.pasos-tex,.pasos-nota{flex:0 1 auto;}

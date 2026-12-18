@@ -108,7 +108,7 @@ registrarPractica('analisis',[
    pistas:[R`$f'(x)=3x^2-6x-9=3(x-3)(x+1)$.`,R`Haz la tabla de signos con $x=-1$ y $x=3$.`],
    pasos:[
      {tex:R`f'(x)=3(x-3)(x+1)=0\ \Rightarrow\ x=-1,\ x=3`, nota:'Puntos críticos.'},
-     {tex:R`f'>0\text{ en }(-\infty,-1)\cup(3,\infty),\qquad f'<0\text{ en }(-1,3)`, nota:'Tabla de signos.'},
+     {tex:R`\begin{gathered}f'>0\text{ en }(-\infty,-1)\cup(3,\infty),\\ f'<0\text{ en }(-1,3)\end{gathered}`, nota:'Tabla de signos.'},
      {tex:R`\text{máx. local } f(-1)=6,\qquad \text{mín. local } f(3)=-26`, nota:''}
    ], res:R`Crece en $(-\infty,-1)\cup(3,\infty)$, decrece en $(-1,3)$. Máximo local $(-1,6)$ y mínimo local $(3,-26)$.`,
    lab:{f:'x^3-3x^2-9x+1', a:0, derivada:true, xMin:-4, xMax:6, yMin:-30, yMax:12}, ver:'Crecimiento'},
@@ -116,7 +116,7 @@ registrarPractica('analisis',[
    pistas:[R`$f''(x)=12x^2-12$.`],
    pasos:[
      {tex:R`f''(x)=12(x-1)(x+1)`, nota:''},
-     {tex:R`f''>0\text{ en }(-\infty,-1)\cup(1,\infty),\qquad f''<0\text{ en }(-1,1)`, nota:''},
+     {tex:R`\begin{gathered}f''>0\text{ en }(-\infty,-1)\cup(1,\infty),\\ f''<0\text{ en }(-1,1)\end{gathered}`, nota:''},
      {tex:R`f(\pm1)=1-6=-5`, nota:'Cambia la concavidad en ±1.'}
    ], res:R`Cóncava hacia arriba en $(-\infty,-1)\cup(1,\infty)$, hacia abajo en $(-1,1)$. Inflexión en $(-1,-5)$ y $(1,-5)$.`,
    lab:{f:'x^4-6x^2', a:1, xMin:-3.5, xMax:3.5, yMin:-12, yMax:8}, ver:'Concavidad'},
@@ -148,7 +148,7 @@ registrarPractica('optimizacion',[
   {tipo:'num', q:R`Con 120 m de malla se cerca un terreno rectangular junto a un río (el lado del río no lleva malla). ¿Cuál es el área máxima?`, ok:1800, tol:0.5, unidad:'m²',
    pistas:[R`Si $x$ son los lados perpendiculares al río e $y$ el paralelo: $2x+y=120$.`,R`$A(x)=x(120-2x)$.`],
    pasos:[
-     {tex:R`A(x)=120x-2x^2\ \Rightarrow\ A'(x)=120-4x=0\ \Rightarrow\ x=30`, nota:''},
+     {tex:R`\begin{gathered}A(x)=120x-2x^2\\ \Rightarrow\ A'(x)=120-4x=0\ \Rightarrow\ x=30\end{gathered}`, nota:''},
      {tex:R`y=60,\qquad A=30\cdot60=1800`, nota:R`$A''=-4<0$: es máximo.`}
    ], lab:{f:'x(120-2x)', a:30, xMin:0, xMax:60, yMin:-100, yMax:2000}, ver:'Pasos'},
   {tipo:'num', q:R`Dos números positivos suman 20. ¿Cuál es el mayor producto posible?`, ok:100, tol:0.01,
@@ -176,7 +176,7 @@ registrarPractica('optimizacion',[
   {tipo:'num', q:R`Un rectángulo tiene su base en el eje $x$ y sus dos vértices de arriba sobre la parábola $y=12-x^2$. ¿Cuál es su área máxima?`, ok:32, tol:0.01,
    pistas:[R`Si el vértice derecho es $(x,12-x^2)$, la base mide $2x$.`,R`$A(x)=2x(12-x^2)$.`],
    pasos:[
-     {tex:R`A(x)=24x-2x^3\ \Rightarrow\ A'(x)=24-6x^2=0\ \Rightarrow\ x=2`, nota:''},
+     {tex:R`\begin{gathered}A(x)=24x-2x^3\\ \Rightarrow\ A'(x)=24-6x^2=0\ \Rightarrow\ x=2\end{gathered}`, nota:''},
      {tex:R`A(2)=4\cdot8=32`, nota:''}
    ], lab:{f:'24x-2x^3', a:2, xMin:0, xMax:3.5, yMin:-5, yMax:40}, ver:'Pasos'}
 ]);
