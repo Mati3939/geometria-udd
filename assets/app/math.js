@@ -149,9 +149,16 @@ function instalarManijas(P, L){
   P._manijas=[];
   const c=L.canvas;
   c.classList.add('con-manijas');
-  c.style.touchAction='none';           /* el dedo arrastra la manija, no la página */
   let activa=null;
   const pos=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; };
+  /* En el teléfono el lienzo NO bloquea el scroll entero (touch-action
+     queda normal): solo un toque que empieza sobre una manija cancela el
+     desplazamiento de la página, para que el dedo arrastre el punto. */
+  c.addEventListener('touchstart',e=>{
+    const t=e.touches[0]; if(!t) return;
+    const [px,py]=pos(t);
+    if(buscar(px,py,26)) e.preventDefault();
+  },{passive:false});
   const buscar=(px,py,radio)=>{
     let mejor=null, dMin=radio;
     for(const m of P._manijas){
