@@ -1,0 +1,282 @@
+/* Ejercicios de Cálculo Integral. Formato en assets/app/practicar.js. */
+(()=>{
+const R=String.raw, PI=Math.PI, E=Math.E;
+
+/* ---------------- Unidad I ---------------- */
+registrarPractica('primitivas',[
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^1(3x^2+2x)\,dx$.`, ok:2, tol:0.001,
+   pistas:[R`Primitiva término a término: $x^3+x^2$.`],
+   pasos:[{tex:R`\big[x^3+x^2\big]_0^1=1+1-0=2`, nota:''}], ver:'Primitivas básicas',
+   lab:{modo:'riemann', f:'3x^2+2x', a:0, b:1, n:8, tipo:'med', xMin:-0.5, xMax:1.5, yMin:-1, yMax:6}},
+  {tipo:'alt', q:R`¿Cuánto vale $\displaystyle\int x\,e^{x^2}\,dx$?`, op:[R`$\tfrac12e^{x^2}+C$`,R`$e^{x^2}+C$`,R`$2x\,e^{x^2}+C$`,R`$\tfrac{x^2}{2}e^{x^2}+C$`], ok:0,
+   exp:R`Con $u=x^2$, $du=2x\,dx$, así que $x\,dx=\tfrac12du$ y queda $\tfrac12\int e^u\,du=\tfrac12e^{x^2}+C$.`, ver:'Sustitución'},
+  {tipo:'des', q:R`Calcula $\displaystyle\int\frac{\ln x}{x}\,dx$.`,
+   pistas:[R`¿De qué función es derivada $\tfrac1x$?`,R`Prueba $u=\ln x$.`],
+   pasos:[{tex:R`u=\ln x,\quad du=\frac{dx}{x}`, nota:'La derivada de u aparece completa en el integrando.'},
+          {tex:R`\int u\,du=\frac{u^2}{2}+C=\frac{(\ln x)^2}{2}+C`, nota:''}],
+   res:R`$\dfrac{(\ln x)^2}{2}+C$`, ver:'Sustitución'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^2x\sqrt{x^2+5}\,dx$. Da dos decimales.`, ok:(27-5*Math.sqrt(5))/3, tol:0.01,
+   pistas:[R`$u=x^2+5$ y cambia los límites: $x=0\mapsto u=5$, $x=2\mapsto u=9$.`],
+   pasos:[{tex:R`\int_0^2x\sqrt{x^2+5}\,dx=\frac12\int_5^9u^{1/2}\,du`, nota:'Con du = 2x dx.'},
+          {tex:R`=\frac12\cdot\frac23\big[u^{3/2}\big]_5^9=\frac{27-5\sqrt5}{3}\approx5{,}27`, nota:''}], ver:'Sustitución'},
+  {tipo:'alt', q:R`¿Cuánto vale $\displaystyle\int\frac{dx}{x\ln x}$?`, op:[R`$\ln|x|\cdot\ln|\ln x|+C$`,R`$\ln|\ln x|+C$`,R`$\dfrac{1}{\ln x}+C$`,R`$(\ln x)^2+C$`], ok:1,
+   exp:R`Con $u=\ln x$, $du=\tfrac{dx}{x}$ y queda $\int\tfrac{du}{u}=\ln|u|+C=\ln|\ln x|+C$.`, ver:'Sustitución'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^1e^{2x}\,dx$. Da dos decimales.`, ok:(E*E-1)/2, tol:0.01,
+   pistas:[R`$\int e^{kx}\,dx=\tfrac1ke^{kx}+C$.`],
+   pasos:[{tex:R`\Big[\tfrac12e^{2x}\Big]_0^1=\frac{e^2-1}{2}\approx3{,}19`, nota:''}], ver:'Primitivas básicas'}
+]);
+
+registrarPractica('partes',[
+  {tipo:'des', q:R`Calcula $\displaystyle\int x\cos x\,dx$.`,
+   pistas:[R`LIATE: la algebraica va antes que la trigonométrica, así que $u=x$.`,R`$dv=\cos x\,dx$, entonces $v=\sen x$.`],
+   pasos:[{tex:R`u=x,\ du=dx\qquad dv=\cos x\,dx,\ v=\sen x`, nota:''},
+          {tex:R`\int x\cos x\,dx=x\sen x-\int\sen x\,dx=x\sen x+\cos x+C`, nota:''}],
+   res:R`$x\sen x+\cos x+C$`, ver:'La fórmula'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_1^e\ln x\,dx$.`, ok:1, tol:0.001,
+   pistas:[R`$u=\ln x$ y $dv=dx$.`,R`La primitiva es $x\ln x-x$.`],
+   pasos:[{tex:R`\int\ln x\,dx=x\ln x-\int x\cdot\tfrac1x\,dx=x\ln x-x`, nota:''},
+          {tex:R`\big[x\ln x-x\big]_1^e=(e-e)-(0-1)=1`, nota:''}], ver:'Casos especiales'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^1x\,e^{2x}\,dx$. Da dos decimales.`, ok:(E*E+1)/4, tol:0.01,
+   pistas:[R`$u=x$, $dv=e^{2x}dx$, $v=\tfrac12e^{2x}$.`],
+   pasos:[{tex:R`\int x\,e^{2x}dx=\tfrac x2e^{2x}-\tfrac12\int e^{2x}dx=e^{2x}\Big(\tfrac x2-\tfrac14\Big)`, nota:''},
+          {tex:R`\Big[e^{2x}\Big(\tfrac x2-\tfrac14\Big)\Big]_0^1=\frac{e^2}{4}+\frac14\approx2{,}10`, nota:''}], ver:'La fórmula'},
+  {tipo:'alt', q:R`En $\displaystyle\int x^2\ln x\,dx$, ¿qué conviene tomar como $u$?`, op:[R`$u=x^2$`,R`$u=\ln x$`,R`$u=x^2\ln x$`,R`Da lo mismo`], ok:1,
+   exp:R`La logarítmica va primero en LIATE. Además $\ln x$ no tiene una primitiva cómoda para hacer de $v$, pero su derivada $\tfrac1x$ simplifica todo.`, ver:'La fórmula'},
+  {tipo:'des', q:R`Calcula $\displaystyle\int e^x\sen x\,dx$.`,
+   pistas:[R`Integra por partes dos veces con $u$ la trigonométrica.`,R`La integral original vuelve a aparecer: llámala $I$ y despeja.`],
+   pasos:[{tex:R`I=e^x\sen x-\int e^x\cos x\,dx`, nota:'Primera vez, u = sen x.'},
+          {tex:R`\int e^x\cos x\,dx=e^x\cos x+\int e^x\sen x\,dx=e^x\cos x+I`, nota:'Segunda vez, u = cos x.'},
+          {tex:R`I=e^x\sen x-e^x\cos x-I\ \Rightarrow\ I=\frac{e^x(\sen x-\cos x)}{2}+C`, nota:''}],
+   res:R`$\dfrac{e^x(\sen x-\cos x)}{2}+C$`, ver:'Casos especiales'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^\pi x\sen x\,dx$. Da dos decimales.`, ok:PI, tol:0.01,
+   pistas:[R`$u=x$, $dv=\sen x\,dx$.`],
+   pasos:[{tex:R`\int x\sen x\,dx=-x\cos x+\sen x`, nota:''},
+          {tex:R`\big[-x\cos x+\sen x\big]_0^\pi=\pi\approx3{,}14`, nota:''}], ver:'La fórmula',
+   lab:{modo:'area', f:'x*sen(x)', g:'0', a:0, b:PI, xMin:-0.5, xMax:3.8, yMin:-0.5, yMax:2.2}}
+]);
+
+registrarPractica('fracciones-parciales',[
+  {tipo:'alt', q:R`¿Cuál es la descomposición de $\dfrac{1}{(x-1)(x+2)}$?`, op:[R`$\dfrac{1/3}{x-1}-\dfrac{1/3}{x+2}$`,R`$\dfrac{1}{x-1}+\dfrac{1}{x+2}$`,R`$\dfrac{1}{x-1}-\dfrac{1}{x+2}$`,R`$\dfrac{1/3}{x-1}+\dfrac{1/3}{x+2}$`], ok:0,
+   exp:R`$1=A(x+2)+B(x-1)$. Con $x=1$: $A=\tfrac13$. Con $x=-2$: $B=-\tfrac13$.`, ver:'Los casos'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_2^3\frac{dx}{x^2-1}$. Da tres decimales.`, ok:0.5*Math.log(1.5), tol:0.002,
+   pistas:[R`$x^2-1=(x-1)(x+1)$.`,R`$\dfrac{1}{x^2-1}=\dfrac{1/2}{x-1}-\dfrac{1/2}{x+1}$.`],
+   pasos:[{tex:R`\int\frac{dx}{x^2-1}=\frac12\ln\left|\frac{x-1}{x+1}\right|`, nota:''},
+          {tex:R`\frac12\Big(\ln\tfrac24-\ln\tfrac13\Big)=\frac12\ln\frac32\approx0{,}203`, nota:''}], ver:'Los casos'},
+  {tipo:'des', q:R`Calcula $\displaystyle\int\frac{x+5}{x^2+x-2}\,dx$.`,
+   pistas:[R`Factoriza: $x^2+x-2=(x-1)(x+2)$.`,R`$x+5=A(x+2)+B(x-1)$ y evalúa en las raíces.`],
+   pasos:[{tex:R`x=1:\ 6=3A\Rightarrow A=2\qquad x=-2:\ 3=-3B\Rightarrow B=-1`, nota:''},
+          {tex:R`\int\Big(\frac{2}{x-1}-\frac{1}{x+2}\Big)dx=2\ln|x-1|-\ln|x+2|+C`, nota:''}],
+   res:R`$2\ln|x-1|-\ln|x+2|+C$`, ver:'Los casos'},
+  {tipo:'alt', q:R`¿Qué forma tiene la descomposición de $\dfrac{1}{x(x^2+1)}$?`, op:[R`$\dfrac Ax+\dfrac{B}{x^2+1}$`,R`$\dfrac Ax+\dfrac{Bx+C}{x^2+1}$`,R`$\dfrac Ax+\dfrac{B}{x+1}+\dfrac{C}{x-1}$`,R`$\dfrac{A}{x^2}+\dfrac{B}{x^2+1}$`], ok:1,
+   exp:R`$x^2+1$ no tiene raíces reales, así que su numerador es lineal: $Bx+C$.`, ver:'Los casos'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^1\frac{x^3}{x+1}\,dx$. Da tres decimales.`, ok:5/6-Math.log(2), tol:0.002,
+   pistas:[R`El numerador tiene grado mayor: divide primero.`,R`$\dfrac{x^3}{x+1}=x^2-x+1-\dfrac{1}{x+1}$.`],
+   pasos:[{tex:R`\int_0^1\Big(x^2-x+1-\frac1{x+1}\Big)dx=\frac13-\frac12+1-\ln2`, nota:''},
+          {tex:R`=\frac56-\ln2\approx0{,}140`, nota:''}], ver:'Antes de empezar'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^1\frac{dx}{x^2+4x+5}$. Da tres decimales.`, ok:Math.atan(3)-Math.atan(2), tol:0.002,
+   pistas:[R`El denominador no factoriza: completa el cuadrado.`,R`$x^2+4x+5=(x+2)^2+1$.`],
+   pasos:[{tex:R`\int_0^1\frac{dx}{(x+2)^2+1}=\big[\arctan(x+2)\big]_0^1`, nota:''},
+          {tex:R`=\arctan3-\arctan2\approx0{,}142`, nota:''}], ver:'Integrales que aparecen'}
+]);
+
+registrarPractica('trigonometricas',[
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^{\pi/2}\sen^3x\,dx$. Da tres decimales.`, ok:2/3, tol:0.002,
+   pistas:[R`Potencia impar: separa un $\sen x$.`,R`$\sen^3x=(1-\cos^2x)\sen x$ y usa $u=\cos x$.`],
+   pasos:[{tex:R`\int(1-\cos^2x)\sen x\,dx=-\cos x+\frac{\cos^3x}{3}`, nota:''},
+          {tex:R`\Big[-\cos x+\tfrac{\cos^3x}{3}\Big]_0^{\pi/2}=0-\Big(-1+\tfrac13\Big)=\frac23`, nota:''}], ver:'Potencias de seno y coseno'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^\pi\sen^2x\,dx$. Da dos decimales.`, ok:PI/2, tol:0.01,
+   pistas:[R`Potencia par: $\sen^2x=\tfrac{1-\cos2x}{2}$.`],
+   pasos:[{tex:R`\int_0^\pi\frac{1-\cos2x}{2}dx=\Big[\frac x2-\frac{\sen2x}{4}\Big]_0^\pi=\frac\pi2\approx1{,}57`, nota:''}], ver:'Potencias de seno y coseno',
+   lab:{modo:'area', f:'sen(x)^2', g:'0', a:0, b:PI, xMin:-0.5, xMax:3.8, yMin:-0.4, yMax:1.4}},
+  {tipo:'alt', q:R`¿Qué sustitución conviene para $\displaystyle\int\frac{dx}{\sqrt{9+x^2}}$?`, op:[R`$x=3\sen\theta$`,R`$x=3\tan\theta$`,R`$x=3\sec\theta$`,R`$u=9+x^2$`], ok:1,
+   exp:R`Para $\sqrt{a^2+x^2}$ se usa $x=a\tan\theta$, porque $9+9\tan^2\theta=9\sec^2\theta$.`, ver:'Sustitución trigonométrica'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^2\sqrt{4-x^2}\,dx$. Da dos decimales.`, ok:PI, tol:0.01,
+   pistas:[R`$x=2\sen\theta$, $dx=2\cos\theta\,d\theta$, y los límites pasan a $0$ y $\tfrac\pi2$.`,R`Es un cuarto de círculo de radio 2: sirve para verificar.`],
+   pasos:[{tex:R`\int_0^{\pi/2}\sqrt{4-4\sen^2\theta}\cdot2\cos\theta\,d\theta=\int_0^{\pi/2}4\cos^2\theta\,d\theta`, nota:''},
+          {tex:R`=2\Big[\theta+\tfrac{\sen2\theta}{2}\Big]_0^{\pi/2}=\pi\approx3{,}14`, nota:'Coincide con un cuarto del área de un círculo de radio 2.'}], ver:'Sustitución trigonométrica',
+   lab:{modo:'area', f:'sqrt(4-x^2)', g:'0', a:0, b:2, xMin:-2.5, xMax:2.5, yMin:-0.5, yMax:2.5}},
+  {tipo:'des', q:R`Calcula $\displaystyle\int\sen^2x\cos^3x\,dx$.`,
+   pistas:[R`El coseno tiene potencia impar: separa un $\cos x$.`,R`$\cos^2x=1-\sen^2x$ y $u=\sen x$.`],
+   pasos:[{tex:R`\int\sen^2x(1-\sen^2x)\cos x\,dx=\int(u^2-u^4)\,du`, nota:'Con u = sen x.'},
+          {tex:R`=\frac{\sen^3x}{3}-\frac{\sen^5x}{5}+C`, nota:''}],
+   res:R`$\dfrac{\sen^3x}{3}-\dfrac{\sen^5x}{5}+C$`, ver:'Potencias de seno y coseno'},
+  {tipo:'alt', q:R`¿Cuánto vale $\displaystyle\int\tan x\,dx$?`, op:[R`$\sec^2x+C$`,R`$-\ln|\cos x|+C$`,R`$\ln|\cos x|+C$`,R`$\tfrac{\tan^2x}{2}+C$`], ok:1,
+   exp:R`$\tan x=\tfrac{\sen x}{\cos x}$. Con $u=\cos x$, $du=-\sen x\,dx$, queda $-\int\tfrac{du}{u}=-\ln|\cos x|+C$.`, ver:'Potencias de seno y coseno'}
+]);
+
+/* ---------------- Unidad II ---------------- */
+registrarPractica('integral-definida',[
+  {tipo:'num', q:R`Aproxima $\displaystyle\int_0^2x^2\,dx$ con una suma de Riemann de 4 rectángulos y extremos derechos.`, ok:3.75, tol:0.001,
+   pistas:[R`$\Delta x=\tfrac{2-0}{4}=0{,}5$.`,R`Los extremos derechos son $0{,}5;\ 1;\ 1{,}5;\ 2$.`],
+   pasos:[{tex:R`0{,}5\,(0{,}25+1+2{,}25+4)=0{,}5\cdot7{,}5=3{,}75`, nota:'Sobreestima, porque x² crece en el intervalo.'}], ver:'Sumas de Riemann',
+   lab:{modo:'riemann', f:'x^2', a:0, b:2, n:4, tipo:'der', xMin:-0.5, xMax:2.5, yMin:-0.5, yMax:4.5}},
+  {tipo:'num', q:R`Calcula el valor exacto de $\displaystyle\int_0^2x^2\,dx$. Da tres decimales.`, ok:8/3, tol:0.002,
+   pistas:[R`Usa el TFC con $F(x)=\tfrac{x^3}{3}$.`],
+   pasos:[{tex:R`\Big[\tfrac{x^3}{3}\Big]_0^2=\frac83\approx2{,}667`, nota:'La suma de 4 rectángulos derechos daba 3,75. Con más rectángulos se acerca a esto.'}], ver:'Teorema Fundamental del Cálculo',
+   lab:{modo:'riemann', f:'x^2', a:0, b:2, n:20, tipo:'der', xMin:-0.5, xMax:2.5, yMin:-0.5, yMax:4.5}},
+  {tipo:'alt', q:R`Si $F(x)=\displaystyle\int_1^{x^2}\sen t\,dt$, ¿cuánto vale $F'(x)$?`, op:[R`$\sen(x^2)$`,R`$2x\sen(x^2)$`,R`$\sen(x^2)-\sen1$`,R`$-2x\cos(x^2)$`], ok:1,
+   exp:R`TFC con regla de la cadena: $f(g(x))\,g'(x)=\sen(x^2)\cdot2x$.`, ver:'Teorema Fundamental del Cálculo'},
+  {tipo:'num', q:R`¿Cuál es el valor promedio de $f(x)=x^2$ en $[0,3]$?`, ok:3, tol:0.001,
+   pistas:[R`Promedio: $\tfrac{1}{b-a}\int_a^bf$.`],
+   pasos:[{tex:R`\frac13\int_0^3x^2\,dx=\frac13\cdot9=3`, nota:''}], ver:'Teorema Fundamental del Cálculo'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_{-1}^{2}x\,dx$.`, ok:1.5, tol:0.001,
+   pistas:[R`La parte bajo el eje cuenta negativa.`],
+   pasos:[{tex:R`\Big[\tfrac{x^2}{2}\Big]_{-1}^{2}=2-\tfrac12=1{,}5`, nota:'El área geométrica sería 2 + 0,5 = 2,5: la integral resta el triángulo de abajo.'}], ver:'Sumas de Riemann',
+   lab:{modo:'area', f:'x', g:'0', a:-1, b:2, xMin:-2, xMax:3, yMin:-2, yMax:3}},
+  {tipo:'des', q:R`Sea $F(x)=\displaystyle\int_0^x(t^2-4)\,dt$. ¿En qué intervalos crece $F$?`,
+   pistas:[R`Por el TFC, $F'(x)=x^2-4$.`],
+   pasos:[{tex:R`F'(x)=x^2-4>0\iff |x|>2`, nota:'F crece donde el integrando es positivo.'}],
+   res:R`Crece en $(-\infty,-2)$ y en $(2,\infty)$. Decrece en $(-2,2)$.`, ver:'Teorema Fundamental del Cálculo'}
+]);
+
+registrarPractica('area',[
+  {tipo:'num', q:R`Calcula el área entre $y=x$ e $y=x^2$. Da tres decimales.`, ok:1/6, tol:0.002,
+   pistas:[R`Se cortan donde $x=x^2$: en $x=0$ y $x=1$.`,R`Entre ellas, $x$ queda arriba.`],
+   pasos:[{tex:R`\int_0^1(x-x^2)\,dx=\frac12-\frac13=\frac16\approx0{,}167`, nota:''}], ver:'Fórmula',
+   lab:{modo:'area', f:'x', g:'x^2', a:0, b:1, xMin:-0.5, xMax:1.5, yMin:-0.3, yMax:1.5}},
+  {tipo:'num', q:R`Calcula el área entre la parábola $y=4-x^2$ y el eje $x$. Da dos decimales.`, ok:32/3, tol:0.01,
+   pistas:[R`Corta al eje en $x=\pm2$.`],
+   pasos:[{tex:R`\int_{-2}^{2}(4-x^2)\,dx=\Big[4x-\tfrac{x^3}{3}\Big]_{-2}^{2}=\frac{32}{3}\approx10{,}67`, nota:''}], ver:'Fórmula',
+   lab:{modo:'area', f:'4-x^2', g:'0', a:-2, b:2, xMin:-3, xMax:3, yMin:-1, yMax:5}},
+  {tipo:'num', q:R`Calcula el área entre $y=\sen x$ e $y=\cos x$ en $[0,\tfrac\pi2]$. Da tres decimales.`, ok:2*(Math.SQRT2-1), tol:0.002,
+   pistas:[R`Se cruzan en $x=\tfrac\pi4$: hay que separar en dos tramos.`,R`Por simetría los dos tramos miden lo mismo.`],
+   pasos:[{tex:R`\int_0^{\pi/4}(\cos x-\sen x)\,dx=\big[\sen x+\cos x\big]_0^{\pi/4}=\sqrt2-1`, nota:'En el primer tramo arriba está el coseno.'},
+          {tex:R`A=2(\sqrt2-1)\approx0{,}828`, nota:''}], ver:'Fórmula',
+   lab:{modo:'area', f:'sen(x)', g:'cos(x)', a:0, b:PI/2, xMin:-0.3, xMax:2, yMin:-0.3, yMax:1.3}},
+  {tipo:'num', q:R`Calcula el área encerrada entre $x=y^2$ y $x=2-y^2$. Da tres decimales.`, ok:8/3, tol:0.002,
+   pistas:[R`Conviene integrar en $y$: derecha menos izquierda.`,R`Se cortan donde $y^2=2-y^2$, o sea $y=\pm1$.`],
+   pasos:[{tex:R`\int_{-1}^{1}\big((2-y^2)-y^2\big)\,dy=\Big[2y-\tfrac{2y^3}{3}\Big]_{-1}^{1}=\frac83\approx2{,}667`, nota:''}], ver:'Integrar en y'},
+  {tipo:'num', q:R`Calcula el área entre $y=x^3$ e $y=x$ en $[-1,1]$.`, ok:0.5, tol:0.001,
+   pistas:[R`Se cruzan en $x=0$. En $[0,1]$ arriba está $x$; en $[-1,0]$, $x^3$.`,R`Si integras $x-x^3$ de $-1$ a $1$ da 0: hay que separar.`],
+   pasos:[{tex:R`A=\int_{-1}^{0}(x^3-x)\,dx+\int_0^1(x-x^3)\,dx=\frac14+\frac14=\frac12`, nota:''}], ver:'Fórmula',
+   lab:{modo:'area', f:'x^3', g:'x', a:-1, b:1, xMin:-1.5, xMax:1.5, yMin:-1.3, yMax:1.3}}
+]);
+
+registrarPractica('volumen',[
+  {tipo:'num', q:R`La región bajo $y=\sqrt x$ en $[0,4]$ gira en torno al eje $x$. Calcula el volumen. Da dos decimales.`, ok:8*PI, tol:0.01,
+   pistas:[R`Discos de radio $\sqrt x$.`],
+   pasos:[{tex:R`V=\pi\int_0^4(\sqrt x)^2\,dx=\pi\int_0^4x\,dx=8\pi\approx25{,}13`, nota:''}], ver:'Discos y arandelas',
+   lab:{modo:'volumen', f:'sqrt(x)', g:'0', a:0, b:4, eje:'x', xMin:-1, xMax:5, yMin:-2.8, yMax:2.8}},
+  {tipo:'num', q:R`La región entre $y=x$ e $y=x^2$ gira en torno al eje $x$. Calcula el volumen. Da tres decimales.`, ok:2*PI/15, tol:0.002,
+   pistas:[R`Arandelas: radio exterior $x$, interior $x^2$, en $[0,1]$.`],
+   pasos:[{tex:R`V=\pi\int_0^1(x^2-x^4)\,dx=\pi\Big(\frac13-\frac15\Big)=\frac{2\pi}{15}\approx0{,}419`, nota:''}], ver:'Discos y arandelas',
+   lab:{modo:'volumen', f:'x', g:'x^2', a:0, b:1, eje:'x', xMin:-0.5, xMax:1.5, yMin:-1.3, yMax:1.3}},
+  {tipo:'num', q:R`La misma región, entre $y=x$ e $y=x^2$, gira ahora en torno al eje $y$. Calcula el volumen. Da tres decimales.`, ok:PI/6, tol:0.002,
+   pistas:[R`Cascarones: radio $x$, altura $x-x^2$.`],
+   pasos:[{tex:R`V=2\pi\int_0^1x(x-x^2)\,dx=2\pi\Big(\frac13-\frac14\Big)=\frac\pi6\approx0{,}524`, nota:'Distinto del giro en torno al eje x: cambia el eje, cambia el sólido.'}], ver:'Cascarones cilíndricos',
+   lab:{modo:'volumen', f:'x', g:'x^2', a:0, b:1, eje:'y', xMin:-1.5, xMax:1.5, yMin:-0.3, yMax:1.3}},
+  {tipo:'num', q:R`Usa discos para calcular el volumen de una esfera de radio 2. Da dos decimales.`, ok:32*PI/3, tol:0.01,
+   pistas:[R`Gira la semicircunferencia $y=\sqrt{4-x^2}$ en torno al eje $x$.`],
+   pasos:[{tex:R`V=\pi\int_{-2}^{2}(4-x^2)\,dx=\pi\cdot\frac{32}{3}\approx33{,}51`, nota:'Coincide con 4/3·π·r³ para r = 2.'}], ver:'Discos y arandelas',
+   lab:{modo:'volumen', f:'sqrt(4-x^2)', g:'0', a:-2, b:2, eje:'x', xMin:-3, xMax:3, yMin:-2.6, yMax:2.6}},
+  {tipo:'num', q:R`Un círculo de radio 1 con centro a distancia 3 del eje gira y forma un toro. Usa Pappus para su volumen. Da dos decimales.`, ok:6*PI*PI, tol:0.01,
+   pistas:[R`El centroide del círculo es su centro: $\bar r=3$.`,R`$A=\pi\cdot1^2$.`],
+   pasos:[{tex:R`V=2\pi\bar rA=2\pi\cdot3\cdot\pi=6\pi^2\approx59{,}22`, nota:''}], ver:'Teorema de Pappus'},
+  {tipo:'alt', q:R`La región bajo $y=e^{-x^2}$ en $[0,1]$ gira en torno al eje $y$. ¿Qué método deja una integral fácil?`, op:[R`Cascarones: $2\pi\int_0^1x\,e^{-x^2}dx$`,R`Discos en $x$: $\pi\int_0^1e^{-2x^2}dx$`,R`Arandelas en $y$, despejando $x$`,R`Ninguno: no tiene primitiva`], ok:0,
+   exp:R`El factor $x$ de los cascarones es justo la derivada interna: con $u=-x^2$ da $\pi(1-e^{-1})$. Los discos en $x$ giran en torno al eje equivocado.`, ver:'Cascarones cilíndricos'}
+]);
+
+registrarPractica('arco',[
+  {tipo:'num', q:R`Calcula la longitud de $y=\tfrac23x^{3/2}$ entre $x=0$ y $x=3$. Da tres decimales.`, ok:14/3, tol:0.002,
+   pistas:[R`$f'(x)=\sqrt x$, así que $1+f'^2=1+x$.`],
+   pasos:[{tex:R`L=\int_0^3\sqrt{1+x}\,dx=\Big[\tfrac23(1+x)^{3/2}\Big]_0^3=\tfrac23(8-1)=\frac{14}{3}\approx4{,}667`, nota:''}], ver:'Longitud de arco'},
+  {tipo:'num', q:R`Calcula la longitud de la curva $x=3\cos t$, $y=3\sen t$, con $t\in[0,2\pi]$. Da dos decimales.`, ok:6*PI, tol:0.01,
+   pistas:[R`$x'^2+y'^2=9\sen^2t+9\cos^2t$.`],
+   pasos:[{tex:R`L=\int_0^{2\pi}\sqrt{9}\,dt=6\pi\approx18{,}85`, nota:'Es el perímetro de una circunferencia de radio 3.'}], ver:'Longitud de arco'},
+  {tipo:'alt', q:R`¿Qué integral da la longitud de $y=x^2$ entre $0$ y $1$?`, op:[R`$\int_0^1\sqrt{1+x^4}\,dx$`,R`$\int_0^1\sqrt{1+4x^2}\,dx$`,R`$\int_0^1(1+2x)\,dx$`,R`$\int_0^1\sqrt{1+2x}\,dx$`], ok:1,
+   exp:R`$f'(x)=2x$, así que $1+f'(x)^2=1+4x^2$.`, ver:'Longitud de arco'},
+  {tipo:'num', q:R`Calcula la longitud de $y=\tfrac{e^x+e^{-x}}{2}$ entre $0$ y $1$. Da tres decimales.`, ok:(E-1/E)/2, tol:0.002,
+   pistas:[R`$f'(x)=\tfrac{e^x-e^{-x}}{2}$.`,R`$1+f'^2=\Big(\tfrac{e^x+e^{-x}}{2}\Big)^2$: la raíz sale exacta.`],
+   pasos:[{tex:R`L=\int_0^1\frac{e^x+e^{-x}}{2}\,dx=\Big[\tfrac{e^x-e^{-x}}{2}\Big]_0^1=\frac{e-e^{-1}}{2}\approx1{,}175`, nota:''}], ver:'Longitud de arco'},
+  {tipo:'num', q:R`El segmento $y=x$, $0\le x\le1$, gira en torno al eje $x$ y forma un cono. Calcula el área de su superficie lateral. Da dos decimales.`, ok:PI*Math.SQRT2, tol:0.01,
+   pistas:[R`$f'=1$, así que $\sqrt{1+f'^2}=\sqrt2$.`],
+   pasos:[{tex:R`S=2\pi\int_0^1x\sqrt2\,dx=\pi\sqrt2\approx4{,}44`, nota:'Coincide con π·r·g, con r = 1 y g = √2.'}], ver:'Superficie de revolución'}
+]);
+
+/* ---------------- Unidad III ---------------- */
+registrarPractica('polares',[
+  {tipo:'alt', q:R`¿Qué punto cartesiano es $(r,\theta)=(2,\tfrac\pi3)$?`, op:[R`$(1,\sqrt3)$`,R`$(\sqrt3,1)$`,R`$(2,\tfrac\pi3)$`,R`$(1,2)$`], ok:0,
+   exp:R`$x=2\cos\tfrac\pi3=1$ e $y=2\sen\tfrac\pi3=\sqrt3$.`, ver:'Coordenadas polares'},
+  {tipo:'num', q:R`Calcula el área encerrada por la cardioide $r=1+\cos\theta$. Da dos decimales.`, ok:3*PI/2, tol:0.01,
+   pistas:[R`$A=\tfrac12\int_0^{2\pi}(1+\cos\theta)^2\,d\theta$.`,R`Desarrolla: $1+2\cos\theta+\cos^2\theta$.`],
+   pasos:[{tex:R`\frac12\int_0^{2\pi}\Big(1+2\cos\theta+\tfrac{1+\cos2\theta}{2}\Big)d\theta=\frac12\Big(2\pi+0+\pi\Big)`, nota:''},
+          {tex:R`A=\frac{3\pi}{2}\approx4{,}71`, nota:''}], ver:'Coordenadas polares'},
+  {tipo:'num', q:R`Calcula el área de un pétalo de $r=\cos2\theta$. Da tres decimales.`, ok:PI/8, tol:0.002,
+   pistas:[R`Un pétalo va de $\theta=-\tfrac\pi4$ a $\tfrac\pi4$.`,R`$\cos^22\theta=\tfrac{1+\cos4\theta}{2}$.`],
+   pasos:[{tex:R`\frac12\int_{-\pi/4}^{\pi/4}\cos^22\theta\,d\theta=\frac12\cdot\frac\pi4=\frac\pi8\approx0{,}393`, nota:''}], ver:'Coordenadas polares'},
+  {tipo:'num', q:R`Para $x=t^2$, $y=t^3$, calcula $\tfrac{dy}{dx}$ en $t=2$.`, ok:3, tol:0.001,
+   pistas:[R`$\tfrac{dy}{dx}=\tfrac{y'(t)}{x'(t)}$.`],
+   pasos:[{tex:R`\frac{3t^2}{2t}=\frac{3t}{2}=3\quad(t=2)`, nota:''}], ver:'Paramétricas'},
+  {tipo:'des', q:R`¿Qué curva es $r=2\sen\theta$ en coordenadas cartesianas?`,
+   pistas:[R`Multiplica por $r$: $r^2=2r\sen\theta$.`],
+   pasos:[{tex:R`x^2+y^2=2y\ \Rightarrow\ x^2+(y-1)^2=1`, nota:'Completando el cuadrado en y.'}],
+   res:R`Una circunferencia de centro $(0,1)$ y radio 1.`, ver:'Coordenadas polares'},
+  {tipo:'num', q:R`Calcula el área bajo un arco de la cicloide $x=t-\sen t$, $y=1-\cos t$, $t\in[0,2\pi]$. Da dos decimales.`, ok:3*PI, tol:0.01,
+   pistas:[R`$A=\int y\,dx=\int y(t)\,x'(t)\,dt$, con $x'(t)=1-\cos t$.`],
+   pasos:[{tex:R`\int_0^{2\pi}(1-\cos t)^2\,dt=\int_0^{2\pi}\Big(1-2\cos t+\tfrac{1+\cos2t}{2}\Big)dt=3\pi`, nota:''},
+          {tex:R`A=3\pi\approx9{,}42`, nota:''}], ver:'Paramétricas'}
+]);
+
+registrarPractica('impropias',[
+  {tipo:'num', q:R`Calcula $\displaystyle\int_1^\infty\frac{dx}{x^2}$.`, ok:1, tol:0.001,
+   pistas:[R`$\int_1^t x^{-2}dx=1-\tfrac1t$ y haz $t\to\infty$.`],
+   pasos:[{tex:R`\lim_{t\to\infty}\Big[-\tfrac1x\Big]_1^t=\lim_{t\to\infty}\Big(1-\tfrac1t\Big)=1`, nota:''}], ver:'Definición',
+   lab:{modo:'area', f:'1/x^2', g:'0', a:1, b:20, xMin:-1, xMax:21, yMin:-0.2, yMax:1.2}},
+  {tipo:'alt', q:R`¿Qué pasa con $\displaystyle\int_1^\infty\frac{dx}{\sqrt x}$?`, op:[R`Converge a 2`,R`Diverge`,R`Converge a 1`,R`Converge a 0`], ok:1,
+   exp:R`Es la regla p con $p=\tfrac12\le1$: $\big[2\sqrt x\big]_1^t=2\sqrt t-2\to\infty$.`, ver:'La regla p'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^\infty e^{-2x}\,dx$.`, ok:0.5, tol:0.001,
+   pistas:[R`$\int_0^te^{-2x}dx=\tfrac12(1-e^{-2t})$.`],
+   pasos:[{tex:R`\lim_{t\to\infty}\tfrac12(1-e^{-2t})=\tfrac12`, nota:''}], ver:'Definición'},
+  {tipo:'num', q:R`Calcula $\displaystyle\int_0^1\frac{dx}{\sqrt x}$.`, ok:2, tol:0.001,
+   pistas:[R`La asíntota está en $x=0$: toma el límite desde la derecha.`],
+   pasos:[{tex:R`\lim_{t\to0^+}\big[2\sqrt x\big]_t^1=\lim_{t\to0^+}(2-2\sqrt t)=2`, nota:'Converge porque p = 1/2 < 1.'}], ver:'La regla p'},
+  {tipo:'alt', q:R`¿Cuánto vale $\displaystyle\int_0^\infty\frac{dx}{1+x^2}$?`, op:[R`$\tfrac\pi2$`,R`$\pi$`,R`$1$`,R`Diverge`], ok:0,
+   exp:R`$\lim_{t\to\infty}\arctan t-\arctan0=\tfrac\pi2$.`, ver:'Definición'},
+  {tipo:'alt', q:R`Un compañero calcula $\displaystyle\int_{-1}^{1}\frac{dx}{x^2}=\Big[-\tfrac1x\Big]_{-1}^{1}=-2$. ¿Qué pasa?`, op:[R`Está bien`,R`La integral diverge: hay una asíntota en $x=0$`,R`Vale 2, se equivocó de signo`,R`Vale 0 por simetría`], ok:1,
+   exp:R`El integrando es positivo, así que un resultado negativo ya es sospechoso. Hay que separar en $x=0$, y $\int_0^1\tfrac{dx}{x^2}$ diverge (p = 2 ≥ 1).`, ver:'La regla p'}
+]);
+
+registrarPractica('series',[
+  {tipo:'num', q:R`Calcula $\displaystyle\sum_{n=0}^\infty\Big(\frac23\Big)^n$.`, ok:3, tol:0.001,
+   pistas:[R`Geométrica con $a=1$ y $r=\tfrac23$.`],
+   pasos:[{tex:R`\frac{1}{1-\tfrac23}=3`, nota:''}], ver:'Series que hay que conocer',
+   lab:{modo:'serie', a:'(2/3)^(n-1)', N:25}},
+  {tipo:'alt', q:R`¿Converge $\displaystyle\sum_{n=1}^\infty\frac{1}{n^{1{,}5}}$?`, op:[R`Sí, es una p-serie con $p>1$`,R`No, porque $\tfrac{1}{n^{1{,}5}}\to0$ muy lento`,R`No, se parece a la armónica`,R`No se puede saber`], ok:0,
+   exp:R`$p=1{,}5>1$: converge. Que el término tienda a 0 no basta para nada; lo que decide es el exponente.`, ver:'Series que hay que conocer',
+   lab:{modo:'serie', a:'1/n^1.5', N:40}},
+  {tipo:'alt', q:R`¿Qué pasa con $\displaystyle\sum_{n=1}^\infty\frac{n}{n+1}$?`, op:[R`Converge a 1`,R`Diverge por el criterio del término`,R`Converge por comparación con $\sum\tfrac1n$`,R`Converge por la razón`], ok:1,
+   exp:R`$\tfrac{n}{n+1}\to1\ne0$, así que la serie diverge. No hace falta ningún otro criterio.`, ver:'Series que hay que conocer'},
+  {tipo:'alt', q:R`¿Converge $\displaystyle\sum_{n=0}^\infty\frac{2^n}{n!}$?`, op:[R`Sí, por la razón: $L=0$`,R`No, $2^n$ crece`,R`Razón da $L=2$, diverge`,R`El criterio de la razón no decide`], ok:0,
+   exp:R`$\dfrac{a_{n+1}}{a_n}=\dfrac{2}{n+1}\to0<1$. De hecho suma $e^2$.`, ver:'Criterios'},
+  {tipo:'num', q:R`Calcula $\displaystyle\sum_{n=1}^\infty\frac{1}{n(n+1)}$.`, ok:1, tol:0.001,
+   pistas:[R`$\dfrac{1}{n(n+1)}=\dfrac1n-\dfrac1{n+1}$.`,R`Es telescópica: casi todo se cancela.`],
+   pasos:[{tex:R`S_N=\Big(1-\tfrac12\Big)+\Big(\tfrac12-\tfrac13\Big)+\dots+\Big(\tfrac1N-\tfrac1{N+1}\Big)=1-\frac{1}{N+1}`, nota:''},
+          {tex:R`\lim_{N\to\infty}S_N=1`, nota:''}], ver:'Series que hay que conocer',
+   lab:{modo:'serie', a:'1/(n*(n+1))', N:30}},
+  {tipo:'alt', q:R`¿Qué pasa con $\displaystyle\sum_{n=1}^\infty\frac{(-1)^{n+1}}{n}$?`, op:[R`Converge por Leibniz, pero no absolutamente`,R`Diverge, como la armónica`,R`Converge absolutamente`,R`Diverge por el término`], ok:0,
+   exp:R`$\tfrac1n$ decrece a 0, así que converge (a $\ln2$). Con valores absolutos es la armónica, que diverge: converge condicionalmente.`, ver:'Criterios',
+   lab:{modo:'serie', a:'(-1)^(n+1)/n', N:40}}
+]);
+
+registrarPractica('taylor',[
+  {tipo:'num', q:R`¿Cuál es el coeficiente de $x^3$ en la serie de Taylor de $\sen x$ en $a=0$? Da tres decimales.`, ok:-1/6, tol:0.002,
+   pistas:[R`$\dfrac{f'''(0)}{3!}$, con $f'''(x)=-\cos x$.`],
+   pasos:[{tex:R`\frac{-\cos0}{3!}=-\frac16\approx-0{,}167`, nota:''}], ver:'Serie de Taylor',
+   lab:{modo:'taylor', fn:'sen', n:3, x0:1}},
+  {tipo:'num', q:R`Aproxima $e^{0{,}1}$ con el polinomio de Taylor de grado 2 en $a=0$. Da tres decimales.`, ok:1.105, tol:0.001,
+   pistas:[R`$e^x\approx1+x+\tfrac{x^2}{2}$.`],
+   pasos:[{tex:R`1+0{,}1+\frac{0{,}01}{2}=1{,}105`, nota:'El valor real es 1,10517…'}], ver:'Serie de Taylor',
+   lab:{modo:'taylor', fn:'exp', n:2, x0:0.1}},
+  {tipo:'num', q:R`¿Cuál es el radio de convergencia de $\displaystyle\sum_{n=0}^\infty\frac{x^n}{2^n}$?`, ok:2, tol:0.001,
+   pistas:[R`$\left|\tfrac{c_{n+1}}{c_n}\right|=\tfrac12$.`],
+   pasos:[{tex:R`\frac1R=\frac12\ \Rightarrow\ R=2`, nota:'También se ve como geométrica de razón x/2: converge si |x/2| < 1.'}], ver:'Radio de convergencia'},
+  {tipo:'alt', q:R`¿Para qué $x$ converge la serie de $\ln(1+x)$ en $a=0$?`, op:[R`$-1<x\le1$`,R`Para todo $x$`,R`$-1<x<1$`,R`$x>-1$`], ok:0,
+   exp:R`El radio es 1. En $x=1$ queda la armónica alternada, que converge. En $x=-1$ queda $-\sum\tfrac1n$, que diverge.`, ver:'Radio de convergencia',
+   lab:{modo:'taylor', fn:'ln1', n:8, x0:0.5}},
+  {tipo:'num', q:R`Usa Taylor para calcular $\displaystyle\lim_{x\to0}\frac{1-\cos x}{x^2}$.`, ok:0.5, tol:0.001,
+   pistas:[R`$\cos x=1-\tfrac{x^2}{2}+\tfrac{x^4}{24}-\dots$`],
+   pasos:[{tex:R`\frac{1-\big(1-\tfrac{x^2}{2}+\tfrac{x^4}{24}-\dots\big)}{x^2}=\frac12-\frac{x^2}{24}+\dots\to\frac12`, nota:''}], ver:'Serie de Taylor'},
+  {tipo:'alt', q:R`¿Cuál es la serie de $e^{-x^2}$ en $a=0$?`, op:[R`$\sum\dfrac{(-1)^nx^{2n}}{n!}$`,R`$\sum\dfrac{(-1)^nx^{n}}{n!}$`,R`$\sum\dfrac{x^{2n}}{(2n)!}$`,R`$\sum\dfrac{(-1)^nx^{2n}}{(2n)!}$`], ok:0,
+   exp:R`Se sustituye $x$ por $-x^2$ en $e^x=\sum\tfrac{x^n}{n!}$: $(-x^2)^n=(-1)^nx^{2n}$.`, ver:'Serie de Taylor'}
+]);
+})();
