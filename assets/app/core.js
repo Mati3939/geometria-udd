@@ -159,9 +159,14 @@ function buildShell(){
   });
   const fila=el('div',{class:'unidad-nav'});
   nav.append(fila);
-  unidadesDe().forEach(u=>{
+  /* Rediseño de diciembre 2026: la barra ya no lista las unidades, sino las
+     tres cosas que se hacen en la app. Practicar va primero porque es para lo
+     que se abre; los temas de cada unidad viven dentro de Repaso (el mapa del
+     ramo), y al abrir uno queda marcada esa sección. */
+  const SECCIONES=[['practica','✏️ Practicar'],['lab','🧪 Laboratorio'],['inicio','📖 Repaso']]
+    .filter(([u])=>temasDe(u).length);
+  SECCIONES.forEach(([u,et])=>{
     const temas=temasDe(u);
-    const et=u==='inicio'?'🏠 Inicio':u==='lab'?'🧪 Laboratorio':('Unidad '+u+(window.CURSO.unidades[u]?' · '+window.CURSO.unidades[u]:''));
     /* una unidad de un solo tema (Inicio, Laboratorio) es un botón directo:
        un panel con una única opción obligaba a dos toques en el teléfono */
     const solo=temas.length===1;
@@ -238,7 +243,7 @@ function buildShell(){
   document.addEventListener('click',e=>{ if(!e.target.closest('.unidad'))cerrarMenus(); });
   medirHeader();
   const buscado=hashId();
-  activate(moduloPorId(buscado)?buscado:MODULES[0].id);
+  activate(moduloPorId(buscado)?buscado:(moduloPorId('practicar')?'practicar':MODULES[0].id));
   window.addEventListener('hashchange',()=>{
     const id=hashId();
     if(moduloPorId(id)&&!document.getElementById('mod-'+id).classList.contains('active'))activate(id);
@@ -246,9 +251,10 @@ function buildShell(){
 }
 
 /* Marca la unidad activa y, dentro de su panel, el tema actual. */
+const seccionDe=m=>(m.unidad==='practica'||m.unidad==='lab')?m.unidad:'inicio';
 function marcarUnidad(m){
   for(const u in UNIDAD_NODOS){
-    const n=UNIDAD_NODOS[u], on=(u===m.unidad);
+    const n=UNIDAD_NODOS[u], on=(u===seccionDe(m));
     n.caja.classList.toggle('on',on);
     n.menu.querySelectorAll('.tema-op').forEach(b=>b.classList.toggle('on',b.dataset.mod===m.id));
   }
@@ -269,8 +275,9 @@ function activate(id){
     if(m.pendiente)m._sec.append(fichaPendiente(m));
     else{
       m.build(m._sec);
-      /* la tarjeta de práctica cierra el tema (assets/app/practica.js) */
-      if(window.practica&&window.PRACTICA&&window.PRACTICA[m.id]) window.practica(m._sec,m.id);
+      /* los temas de las unidades se leen como repaso corto: lo esencial
+         arriba y las tarjetas con figuras plegadas (resumirTema, más abajo) */
+      if(/^(I|II|III)$/.test(m.unidad)) resumirTema(m);
     }
     m._built=true;
     renderMath(m._sec); // los módulos se construyen en diferido: KaTeX va acá
@@ -278,6 +285,44 @@ function activate(id){
   relayout();
   ACTIVE_STEPPER=(STEPPERS_BY_MOD[id]||[null])[0];
   window.scrollTo({top:0});
+}
+
+/* Repaso corto de un tema.
+   Arriba, «Lo esencial»: las fórmulas de todas las tarjetas, agrupadas bajo el
+   título de cada una, y el botón para practicar el tema. Abajo, cada tarjeta
+   queda plegada en un <details>: se abre la que interesa. Los lienzos de una
+   tarjeta plegada miden 0, así que al abrirla se llama a relayout(). */
+function resumirTema(m){
+  const sec=m._sec, cards=[...sec.querySelectorAll(':scope>.card')];
+  if(!cards.length) return;
+  const esencial=el('div',{class:'card esencial'});
+  esencial.append(el('h3',{},'Lo esencial'));
+  const acciones=el('div',{class:'controls'});
+  if(moduloPorId('practicar')) acciones.append(el('button',{class:'btn primary',type:'button',
+    onclick:()=>{ activate('practicar'); window.practicarTema&&window.practicarTema(m.id); }},'✏️ Practicar este tema'));
+  esencial.append(acciones);
+  let hay=false;
+  cards.forEach(c=>{
+    const fs=[...c.querySelectorAll('.formula')];
+    if(!fs.length) return;
+    hay=true;
+    const h=c.querySelector('h3');
+    esencial.append(el('p',{class:'esencial-tit'},h?h.textContent:''));
+    fs.forEach(f=>esencial.append(f.cloneNode(true)));
+  });
+  if(!hay) esencial.append(el('p',{class:'note'},'Este tema no tiene fórmulas para resumir: abre las tarjetas de abajo.'));
+  esencial.append(el('p',{class:'note'},'Debajo está la explicación completa, con figuras que se pueden mover. Abre la tarjeta que necesites.'));
+  cards[0].before(esencial);
+  cards.forEach(c=>{
+    const h=c.querySelector(':scope>h3');
+    const d=el('details',{class:'card plegable'});
+    const sum=el('summary');
+    if(h) sum.append(h);
+    d.append(sum);
+    while(c.firstChild) d.append(c.firstChild);
+    c.replaceWith(d);
+    d.addEventListener('toggle',()=>{ if(d.open) requestAnimationFrame(relayout); });
+  });
 }
 
 /* KaTeX por módulo. Si se renderizara una sola vez al cargar, las fórmulas de

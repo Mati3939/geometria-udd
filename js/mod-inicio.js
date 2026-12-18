@@ -3,22 +3,18 @@
    en gris todavía no están escritos (core.js les pinta una ficha con lo que van
    a cubrir). */
 registerModule({
-  id:'inicio', title:'Mapa del ramo', unidad:'inicio',
-  lead:'Todos los temas de Geometría, agrupados por unidad. Cada uno parte con la idea dibujada y en movimiento, y recién después aparece la fórmula.',
+  id:'inicio', title:'Repaso por tema', unidad:'inicio',
+  lead:'Cada tema parte con lo esencial (sus fórmulas) y debajo tiene la explicación con figuras que se pueden mover.',
   build(sec){
     const C=window.CURSO;
 
     const intro=el('div',{class:'card'});
-    intro.append(el('h3',{},'Cómo usar esto'));
-    intro.append(el('p',{},'En la barra de arriba se elige la unidad y, dentro de ella, el tema. Cada tema es una pantalla sola: las figuras se mueven con ',el('b',{},'▶ Reproducir'),' y los deslizadores cambian los datos del dibujo. Conviene moverlos y observar qué cambia.'));
-    intro.append(el('p',{class:'note'},'Atajos de teclado: las teclas $1$ a $9$ saltan entre los temas de la unidad actual, y ',el('b',{},'Inicio'),' vuelve a esta pantalla. El botón 🌗 de arriba a la derecha alterna entre claro y oscuro.'));
-    intro.append(el('p',{},'Los puntos con halo dentro de las figuras se pueden ',el('b',{},'arrastrar'),' con el mouse o con el dedo. Las animaciones parten quietas: se recorren a mano con la barra de tiempo o se reproducen con ▶.'));
-    intro.append(el('p',{},'Cada tema termina con ',el('b',{},'Pon a prueba lo que viste'),': preguntas cortas con explicación y un ejercicio tipo prueba resuelto paso a paso. El avance se guarda en este navegador y se ve en esta lista.'));
-    intro.append(el('p',{class:'note'},'Cada tema tiene su propia dirección, así que se puede compartir el enlace de uno puntual.'));
-    intro.append(el('p',{},'La última pestaña, ',el('b',{},'🧪 Laboratorio'),', es un plano libre: se agregan rectas, vectores y cónicas —con un clic o escribiendo su ecuación general— y la app indica sus elementos y cómo se relacionan entre sí. Sirve para comprobar un resultado propio o para explorar qué pasa al cambiar un dato.'));
+    intro.append(el('h3',{},'Cómo se usa'));
+    intro.append(el('p',{},'Para estudiar conviene partir por ',el('b',{},'✏️ Practicar'),': ejercicios tipo prueba con pistas y resolución paso a paso. Este repaso sirve cuando un ejercicio te deja una duda.'));
+    intro.append(el('p',{class:'note'},'En las figuras, los puntos con halo se arrastran con el mouse o con el dedo. Cada tema tiene su propia dirección para compartirlo.'));
     sec.append(intro);
 
-    const unidades=[...new Set(window.MODULES.map(m=>m.unidad))].filter(u=>u!=='inicio'&&u!=='lab');
+    const unidades=[...new Set(window.MODULES.map(m=>m.unidad))].filter(u=>!['inicio','lab','practica'].includes(u));
     unidades.forEach(u=>{
       const temas=window.MODULES.filter(m=>m.unidad===u);
       if(!temas.length)return;

@@ -1,10 +1,14 @@
 /* Laboratorio: un plano libre donde se agregan rectas, vectores y cónicas, con
    sus ecuaciones, sus elementos y las relaciones entre cada par. Muestra
    resultados, nunca el desarrollo. */
-registerModule({
-  id:'laboratorio', title:'Laboratorio', unidad:'lab',
-  lead:'Rectas, vectores y cónicas en un mismo plano. Se agregan con un clic o escribiendo su ecuación general, y la app indica sus elementos y cómo se relacionan entre sí.',
-  build(sec){
+/* montarLaboratorio(mount, {objetos, compacto})
+   Se usa en la pestaña Laboratorio y, en versión compacta (sin la tarjeta de
+   agregar objetos), dentro de un ejercicio de Practicar con los objetos del
+   enunciado ya cargados: objetos=[{tipo:'elipse',h:0,k:0,a:5,b:3,orient:'h'},…].
+   Los objetos del plano se arrastran: el centro de una cónica, la punta de un
+   vector y dos puntos de una recta (corte con el eje y, y otro que la gira). */
+function montarLaboratorio(sec, op){
+    op=op||{};
     const TIPOS={
       recta:{t:'Recta',n:'r'}, vector:{t:'Vector',n:'v'}, circ:{t:'Circunferencia',n:'C'},
       elipse:{t:'Elipse',n:'E'}, parabola:{t:'Parábola',n:'P'}, hiperbola:{t:'Hipérbola',n:'H'}
@@ -246,6 +250,7 @@ registerModule({
 
     /* ---------- tarjeta de entrada ---------- */
     const c0=el('div',{class:'card'});
+    if(op.compacto) c0.style.display='none';
     c0.append(el('h3',{},'Agregar objetos'));
     const barra=el('div',{class:'controls'});
     Object.keys(TIPOS).forEach(t=>barra.append(el('button',{class:'btn',type:'button',
@@ -280,7 +285,7 @@ registerModule({
     const cP=el('div',{class:'card'});
     cP.append(el('h3',{},'Plano'));
     const caja=el('div'); cP.append(caja);
-    const P=Plano(caja,{xMin:-9.5,xMax:9.5,yMin:-6.5,yMax:6.5,alto:440,iso:true});
+    const P=Plano(caja,{xMin:-9.5,xMax:9.5,yMin:-6.5,yMax:6.5,alto:op.compacto?360:440,iso:true});
     cP.append(el('p',{class:'note'},'Los puntos rojos son las intersecciones. El objeto elegido se dibuja más grueso y con sus puntos notables.'));
     const relBox=el('div',{class:'lab-rel'});
     cP.append(relBox);
@@ -346,6 +351,19 @@ registerModule({
         }
       }
       for(const r of rels) r.pts.forEach(p=>Q.punto(p[0],p[1],{color:'--s8',r:4.5}));
+      /* manijas: arrastrar un objeto lo selecciona y mueve sus controles */
+      const mover=(o,cambios)=>{
+        if(sel!==o.id){ sel=o.id; todo(true); }
+        for(const [k,v] of Object.entries(cambios)) if(refs.ctl&&refs.ctl[k]) refs.ctl[k].fijar(v);
+      };
+      for(const o of objs.filter(x=>x.vis)){
+        if(o.tipo==='vector') Q.manija(o.vx,o.vy,(x,y)=>mover(o,{vx:aPaso(x,.5),vy:aPaso(y,.5)}),{color:o.color,id:o.id});
+        else if(o.tipo==='recta'){
+          Q.manija(0,o.n,(x,y)=>mover(o,{n:aPaso(y,.5)}),{color:o.color,id:o.id+'n'});
+          Q.manija(3,3*o.m+o.n,(x,y)=>mover(o,{m:aPaso((y-o.n)/3,.1)}),{color:o.color,id:o.id+'m',r:5});
+        }
+        else Q.manija(o.h,o.k,(x,y)=>mover(o,{h:aPaso(x,.5),k:aPaso(y,.5)}),{color:o.color,id:o.id});
+      }
     });
 
     /* ---------- lista, detalle y relaciones ---------- */
@@ -422,11 +440,20 @@ registerModule({
       P.redibujar();
     }
 
-    nuevo('elipse',{h:2,k:-1,a:3,b:2,orient:'h'});
-    nuevo('recta',{m:.5,n:-1.5});
-    nuevo('circ',{h:-4,k:2.5,r:2});
-    nuevo('vector',{vx:2,vy:3});
+    if(op.objetos&&op.objetos.length) op.objetos.forEach(o=>{ const {tipo,...p}=o; nuevo(tipo,p); });
+    else{
+      nuevo('elipse',{h:2,k:-1,a:3,b:2,orient:'h'});
+      nuevo('recta',{m:.5,n:-1.5});
+      nuevo('circ',{h:-4,k:2.5,r:2});
+      nuevo('vector',{vx:2,vy:3});
+    }
     sel=objs[0].id;
     todo(true);
-  }
+}
+window.montarLaboratorio=montarLaboratorio;
+
+registerModule({
+  id:'laboratorio', title:'Laboratorio', unidad:'lab',
+  lead:'Rectas, vectores y cónicas en un mismo plano. Se agregan con un clic o escribiendo su ecuación general, se arrastran con el dedo o el mouse, y la app indica sus elementos y cómo se relacionan entre sí.',
+  build(sec){ montarLaboratorio(sec,{}); }
 });
