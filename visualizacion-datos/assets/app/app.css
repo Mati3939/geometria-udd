@@ -809,3 +809,6 @@ details.card.plegable[open]{padding-bottom:1.4rem;}
 /* figuras que se mueven dentro de los apuntes */
 .figura{border:1px solid var(--border); border-radius:12px; padding:.6rem .8rem .3rem; margin:.8rem 0; background:var(--bg)}
 .figura-tit{margin:.1rem 0 .4rem; font-weight:700; font-size:.92rem; color:var(--ink2)}
+/* ramos de teoría: cada pestaña toma el ancho de su nombre en vez de un ancho parejo */
+@media (min-width:700px){ .unidad-nav{grid-auto-columns:max-content;} }
+.unidad-btn .u-nombre{letter-spacing:.01em}
