@@ -806,6 +806,7 @@ details.card.plegable[open]{padding-bottom:1.4rem;}
 .tabla-teoria tbody th{font-weight:600; color:var(--ink2); white-space:nowrap}
 .tabla-teoria code,.card p code,.card li code{font-family:ui-monospace,Consolas,monospace; font-size:.9em; background:var(--surface-2,rgba(127,127,127,.12)); padding:.05em .3em; border-radius:4px}
 .card p.idea{font-size:1.05rem; border-left:3px solid var(--s1); padding:.2rem 0 .2rem .8rem; margin:.2rem 0 .8rem}
-/* ramos de teoría: cada pestaña toma el ancho de su nombre en vez de un ancho parejo */
-@media (min-width:700px){ .unidad-nav{grid-auto-columns:max-content;} }
+/* ramos de teoría: las pestañas van en su propia fila, a todo el ancho, para que
+   ningún nombre se corte */
+#nav{flex:1 1 100%; order:3;}
 .unidad-btn .u-nombre{letter-spacing:.01em}
