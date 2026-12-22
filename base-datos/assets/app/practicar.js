@@ -221,7 +221,7 @@ registerModule({
         zonaLab.dataset.lista='1';
         const btnLab=el('button',{class:'btn',type:'button',onclick:()=>{
           btnLab.remove();
-          zonaLab.append(el('p',{class:'ej-sub'},'Laboratorio: mueve la figura con el dedo y mira cómo cambian sus elementos'));
+          zonaLab.append(el('p',{class:'ej-sub'},(window.CURSO&&CURSO.labTexto)||'Laboratorio: mueve la figura con el dedo y mira cómo cambian sus elementos'));
           window.montarLaboratorio(zonaLab,Object.assign({compacto:true},it.lab));
           renderMath(zonaLab); requestAnimationFrame(relayout);
         }},'🧪 Verlo en el laboratorio');

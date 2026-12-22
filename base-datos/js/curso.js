@@ -2,6 +2,7 @@
    de cada grupo en Practicar y en Repaso. */
 window.CURSO={
   slug:'base-datos',
+  labTexto:'Laboratorio: la consulta ya está escrita. Cámbiala y vuelve a ejecutarla para ver qué pasa.',
   titulo:'Base de Datos',
   emoji:'🗃️',
   unidades:{ inicio:'', I:'Introducción', II:'Modelamiento', III:'SQL nivel I', IV:'SQL nivel II' }
